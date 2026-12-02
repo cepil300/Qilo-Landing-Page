@@ -1,0 +1,6 @@
+{
+  "name": "Qilo — Aplikasi Kasir & Smart POS",
+  "description": "Landing page produk Qilo, aplikasi kasir pintar dan terminal POS serba cepat dengan QRIS instan, mode offline, dan kontrol stok real-time.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

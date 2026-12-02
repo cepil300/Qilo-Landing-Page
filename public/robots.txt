@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://qilopos.web.id/sitemap.xml

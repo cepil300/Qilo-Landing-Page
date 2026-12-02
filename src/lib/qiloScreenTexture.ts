@@ -1,0 +1,355 @@
+/**
+ * Procedural 2D canvas generator for the Super Retina OLED Qilo POS screen.
+ * Canvas resolution: 512 x 1060 (tall edge-to-edge aspect ratio with Dynamic Island clearance).
+ */
+
+const SECTION_HEADERS = [
+  'SHIFT AKTIF',
+  'MENU & ADD-ON',
+  'OFFLINE ENGINE',
+  'PEMBAYARAN',
+  'LABA BERSIH HARI INI',
+  'WEB BACKOFFICE',
+];
+
+export function drawQiloScreen(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  sectionIndex: number,
+  accentHex: string,
+  elapsed: number
+) {
+  // Deep OLED Qilo dark canvas
+  ctx.fillStyle = '#070A0F';
+  ctx.fillRect(0, 0, w, h);
+
+  // Status Bar (flanking the Dynamic Island cutout at center top)
+  ctx.fillStyle = '#F8FAFC';
+  ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('20:33', 38, 44);
+
+  // Signal + 5G + Battery on right of Dynamic Island
+  ctx.textAlign = 'right';
+  ctx.font = '700 17px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#CBD5E1';
+  ctx.fillText('5G', w - 82, 43);
+
+  // Battery icon
+  ctx.strokeStyle = '#94A3B8';
+  ctx.lineWidth = 2;
+  roundRect(ctx, w - 70, 29, 34, 17, 4);
+  ctx.stroke();
+  ctx.fillStyle = accentHex;
+  roundRect(ctx, w - 67, 32, 24, 11, 2);
+  ctx.fill();
+
+  // App sub-header below Dynamic Island
+  const headerSuffix = SECTION_HEADERS[sectionIndex] ?? 'QILO POS';
+  ctx.fillStyle = accentHex;
+  ctx.font = '700 17px "JetBrains Mono", monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('QILO POS', 34, 110);
+
+  const qiloWidth = ctx.measureText('QILO POS').width;
+  ctx.fillStyle = '#94A3B8';
+  ctx.font = '600 16px "JetBrains Mono", monospace';
+  ctx.fillText(` | ${headerSuffix}`, 34 + qiloWidth, 110);
+
+  // Subtle inner grid lines
+  ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+  ctx.lineWidth = 1;
+  for (let gx = 40; gx < w; gx += 54) {
+    ctx.beginPath();
+    ctx.moveTo(gx, 130);
+    ctx.lineTo(gx, h - 50);
+    ctx.stroke();
+  }
+  for (let gy = 140; gy < h - 40; gy += 54) {
+    ctx.beginPath();
+    ctx.moveTo(24, gy);
+    ctx.lineTo(w - 24, gy);
+    ctx.stroke();
+  }
+
+  if (sectionIndex === 0) {
+    // HERO: SIAP TRANSAKSI · RP 51.000
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = '800 66px "Barlow Condensed", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('SIAP TRANSAKSI', w / 2, 245);
+
+    ctx.fillStyle = accentHex;
+    ctx.font = '700 58px "JetBrains Mono", monospace';
+    ctx.fillText('RP 51.000', w / 2, 336);
+
+    // Order summary card
+    ctx.fillStyle = '#12161C';
+    roundRect(ctx, 32, 415, w - 64, 290, 26);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    const lines = [
+      ['2x Kopi Susu Aren', 'Rp 48.000'],
+      ['Add-On: Ekstra Shot', 'Rp 3.000'],
+      ['Pajak & Service (0%)', 'Rp 0'],
+    ];
+    ctx.textAlign = 'left';
+    lines.forEach(([item, price], idx) => {
+      const y = 492 + idx * 72;
+      ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = idx === 1 ? accentHex : idx === 2 ? '#64748B' : '#E2E8F0';
+      ctx.fillText(item, 56, y);
+      ctx.textAlign = 'right';
+      ctx.font = '700 20px "JetBrains Mono", monospace';
+      ctx.fillText(price, w - 56, y);
+      ctx.textAlign = 'left';
+    });
+
+    // Bottom primary CTA pill button inside device UI
+    ctx.fillStyle = accentHex;
+    roundRect(ctx, 32, 795, w - 64, 92, 46);
+    ctx.fill();
+    ctx.fillStyle = '#07090C';
+    ctx.font = '800 32px "Barlow Condensed", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('BAYAR TUNAI / QRIS', w / 2, 853);
+  } else if (sectionIndex === 1) {
+    // SECTION 01: KASIR KILAT (MENU & ADD-ON + HOLD ORDER + BLUETOOTH PRINT)
+    const items = [
+      { name: 'KOPI AREN', price: '24K', active: true },
+      { name: 'AMERICANO', price: '18K', active: false },
+      { name: 'MATCHA LATTE', price: '28K', active: false },
+      { name: 'CROISSANT', price: '22K', active: true },
+    ];
+    items.forEach((item, i) => {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const bx = 32 + col * 228;
+      const by = 165 + row * 168;
+      ctx.fillStyle = item.active ? hexToRgba(accentHex, 0.16) : '#11161E';
+      roundRect(ctx, bx, by, 214, 148, 22);
+      ctx.fill();
+      ctx.strokeStyle = item.active ? accentHex : 'rgba(255,255,255,0.08)';
+      ctx.lineWidth = item.active ? 2.5 : 1;
+      ctx.stroke();
+
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = '700 26px "Barlow Condensed", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(item.name, bx + 20, by + 54);
+      ctx.fillStyle = accentHex;
+      ctx.font = '700 28px "JetBrains Mono", monospace';
+      ctx.fillText(item.price, bx + 20, by + 110);
+    });
+
+    // Add-on & Hold Order (Open Bill) panel
+    ctx.fillStyle = '#12161C';
+    roundRect(ctx, 32, 525, w - 64, 240, 24);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = accentHex;
+    ctx.font = '700 18px "JetBrains Mono", monospace';
+    ctx.fillText('VARIAN & ADD-ON AKTIF', 56, 575);
+
+    ctx.fillStyle = '#E2E8F0';
+    ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('+ Ekstra Shot Espresso', 56, 622);
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Catatan: Less Ice · Gula Terpisah', 56, 658);
+
+    // Hold Order pill inside card
+    ctx.fillStyle = hexToRgba(accentHex, 0.14);
+    roundRect(ctx, 56, 686, w - 112, 52, 14);
+    ctx.fill();
+    ctx.strokeStyle = accentHex;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = accentHex;
+    ctx.textAlign = 'center';
+    ctx.font = '700 19px "JetBrains Mono", monospace';
+    ctx.fillText('HOLD ORDER (OPEN BILL)', w / 2, 719);
+
+    // Status Bawah
+    ctx.fillStyle = accentHex;
+    ctx.textAlign = 'center';
+    ctx.font = '700 18px "JetBrains Mono", monospace';
+    ctx.fillText('+ ADD-ON & CATATAN • CETAK BLUETOOTH', w / 2, 862);
+  } else if (sectionIndex === 2) {
+    // SECTION 02: ARSITEKTUR OFFLINE (OFFLINE ENGINE & ROOM DB)
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = '800 112px "Barlow Condensed", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('OFFLINE', w / 2, 275);
+
+    ctx.fillStyle = '#12161C';
+    roundRect(ctx, 36, 345, w - 72, 260, 26);
+    ctx.fill();
+    ctx.strokeStyle = accentHex;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = accentHex;
+    ctx.font = '700 84px "JetBrains Mono", monospace';
+    ctx.fillText('148', w / 2, 468);
+    ctx.fillStyle = '#CBD5E1';
+    ctx.font = '700 20px "JetBrains Mono", monospace';
+    ctx.fillText('TRANSAKSI TERSIMPAN LOKAL', w / 2, 542);
+
+    // Status Bawah
+    ctx.fillStyle = '#E2E8F0';
+    ctx.font = '600 20px "JetBrains Mono", monospace';
+    ctx.fillText('DATABASE LOKAL ROOM AKTIF', w / 2, 725);
+    ctx.fillStyle = accentHex;
+    ctx.fillText('SINKRONISASI CLOUD SAAT ONLINE', w / 2, 780);
+  } else if (sectionIndex === 3) {
+    // SECTION 03: PEMBAYARAN & SHIFT (GAMBAR QRIS TOKO)
+    ctx.fillStyle = accentHex;
+    ctx.font = '700 22px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('SCAN QRIS TOKO', w / 2, 175);
+
+    ctx.fillStyle = '#FFFFFF';
+    roundRect(ctx, w / 2 - 155, 220, 310, 310, 26);
+    ctx.fill();
+
+    // Static QRIS Toko matrix
+    ctx.fillStyle = '#07090C';
+    const cell = 13;
+    const startX = w / 2 - 124;
+    const startY = 251;
+    for (let r = 0; r < 19; r++) {
+      for (let c = 0; c < 19; c++) {
+        const isCorner =
+          (r < 5 && c < 5) || (r < 5 && c > 13) || (r > 13 && c < 5);
+        const hash = Math.sin(r * 19.3 + c * 7.1) * 43758.5453;
+        const fill = isCorner || hash - Math.floor(hash) > 0.48;
+        if (fill) {
+          ctx.fillRect(startX + c * cell, startY + r * cell, cell - 1, cell - 1);
+        }
+      }
+    }
+
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = '700 50px "JetBrains Mono", monospace';
+    ctx.fillText('RP 72.000', w / 2, 622);
+
+    const pulse = 0.6 + 0.4 * Math.sin(elapsed * 3.2);
+    ctx.fillStyle = accentHex;
+    ctx.globalAlpha = pulse;
+    ctx.beginPath();
+    ctx.arc(w / 2, 735, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    ctx.fillStyle = accentHex;
+    ctx.font = '700 18px "JetBrains Mono", monospace';
+    ctx.fillText('TUNAI & QRIS • OTOMATIS MASUK SHIFT', w / 2, 835);
+  } else if (sectionIndex === 4) {
+    // SECTION 04: STOK & LABA REAL-TIME
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = '700 52px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('RP 3.450.000', 34, 215);
+
+    ctx.fillStyle = accentHex;
+    ctx.font = '700 15px "JetBrains Mono", monospace';
+    ctx.fillText('OMZET DIKURANGI HPP, KAS KECIL & WASTE', 34, 260);
+
+    const heights = [140, 205, 165, 255, 225, 310, 275];
+    const days = ['SN', 'SL', 'RB', 'KM', 'JM', 'SB', 'MG'];
+    heights.forEach((bh, idx) => {
+      const bx = 42 + idx * 62;
+      const by = 640 - bh;
+      ctx.fillStyle = idx === 5 ? accentHex : '#1E242D';
+      roundRect(ctx, bx, by, 42, bh, 10);
+      ctx.fill();
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '600 16px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(days[idx], bx + 21, 676);
+    });
+
+    ctx.fillStyle = '#12161C';
+    roundRect(ctx, 32, 730, w - 64, 155, 22);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = accentHex;
+    ctx.font = '700 20px "JetBrains Mono", monospace';
+    ctx.fillText('POTONG STOK RESEP OTOMATIS', 56, 788);
+    ctx.fillStyle = '#CBD5E1';
+    ctx.font = '500 20px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Biji Kopi Arabika: 4.2 kg tersisa', 56, 835);
+  } else {
+    // SECTION 5: Qilo Web Backoffice Ready Screen
+    ctx.fillStyle = accentHex;
+    ctx.font = '700 20px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('qilopos.web.id', w / 2, 220);
+
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = '800 144px "Barlow Condensed", sans-serif';
+    ctx.fillText('QILO', w / 2, 420);
+
+    ctx.fillStyle = accentHex;
+    roundRect(ctx, w / 2 - 110, 470, 220, 7, 3.5);
+    ctx.fill();
+
+    ctx.fillStyle = '#CBD5E1';
+    ctx.font = '700 28px "JetBrains Mono", monospace';
+    ctx.fillText('OFFLINE-FIRST · CLOUD SYNC', w / 2, 550);
+
+    ctx.fillStyle = '#12161C';
+    roundRect(ctx, 44, 680, w - 88, 145, 26);
+    ctx.fill();
+    ctx.strokeStyle = accentHex;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = accentHex;
+    ctx.font = '700 28px "JetBrains Mono", monospace';
+    ctx.fillText('AKTIF DALAM 5 MENIT', w / 2, 762);
+  }
+
+  // Home Indicator Bar at bottom center
+  ctx.fillStyle = 'rgba(248, 250, 252, 0.72)';
+  roundRect(ctx, w / 2 - 84, h - 30, 168, 8, 4);
+  ctx.fill();
+}
+
+function hexToRgba(hex: string, alpha: number): string {
+  const clean = hex.replace('#', '');
+  const r = parseInt(clean.slice(0, 2), 16) || 34;
+  const g = parseInt(clean.slice(2, 4), 16) || 229;
+  const b = parseInt(clean.slice(4, 6), 16) || 138;
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function roundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
