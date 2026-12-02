@@ -200,7 +200,7 @@ export default function QiloTerminalCanvas({
       return m;
     };
 
-    // Composite 12-part Procedural iPhone Pro Group
+    // Composite 12-part Procedural Samsung Galaxy S26 Ultra Group
     const phoneRoot = new THREE.Group();
     scene.add(phoneRoot);
 
@@ -213,8 +213,8 @@ export default function QiloTerminalCanvas({
     const colWorldX = ((stageWidthPx * 0.25) / Math.max(width, 1)) * worldW;
     const signX = initialPose.x >= 0 ? 1 : -1;
     const initialMobileScale = isExtraNarrow
-      ? Math.min(Math.max(initialPose.scale * 0.36, 0.37), 0.42)
-      : Math.min(Math.max(initialPose.scale * 0.46, 0.45), 0.52);
+      ? Math.min(Math.max(initialPose.scale * 0.35, 0.36), 0.41)
+      : Math.min(Math.max(initialPose.scale * 0.45, 0.44), 0.51);
     phoneRoot.position.set(
       isNarrow ? 0 : signX * colWorldX,
       isNarrow ? (isExtraNarrow ? 1.04 : 0.86) : initialPose.y,
@@ -223,14 +223,14 @@ export default function QiloTerminalCanvas({
     phoneRoot.rotation.set(initialPose.rotX, initialPose.rotY, initialPose.rotZ);
     phoneRoot.scale.setScalar(isNarrow ? initialMobileScale : initialPose.scale);
 
-    // 1. Brushed Titanium Flat Chassis Band (iPhone 15/16 Pro silhouette)
-    const titaniumShape = createRoundedRectShape(1.74, 3.6, 0.28);
+    // 1. Brushed Titanium Armor Chassis (Galaxy S26 Ultra crisp low-radius silhouette)
+    const titaniumShape = createRoundedRectShape(1.8, 3.74, 0.12);
     const titaniumGeo = trackGeo(
       new THREE.ExtrudeGeometry(titaniumShape, {
         depth: 0.16,
         bevelEnabled: true,
-        bevelThickness: 0.016,
-        bevelSize: 0.016,
+        bevelThickness: 0.014,
+        bevelSize: 0.014,
         bevelSegments: 4,
       })
     );
@@ -239,8 +239,8 @@ export default function QiloTerminalCanvas({
       new THREE.MeshPhysicalMaterial({
         color: 0x3b4048,
         metalness: 0.9,
-        roughness: 0.25,
-        anisotropy: 0.75,
+        roughness: 0.24,
+        anisotropy: 0.78,
       })
     );
     const titaniumMesh = new THREE.Mesh(titaniumGeo, titaniumMat);
@@ -248,14 +248,14 @@ export default function QiloTerminalCanvas({
     titaniumMesh.receiveShadow = !isSoftwareGl;
     phoneRoot.add(titaniumMesh);
 
-    // 2. Slim Protective MagSafe Bumper Rim (changes color smoothly with finish swatches)
-    const bumperShape = createRoundedFrameShape(1.81, 3.67, 0.31, 1.72, 3.58, 0.27);
+    // 2. Slim Protective Qi2 Bumper Rim (tracks active Qilo finish swatches)
+    const bumperShape = createRoundedFrameShape(1.87, 3.81, 0.15, 1.78, 3.72, 0.115);
     const bumperGeo = trackGeo(
       new THREE.ExtrudeGeometry(bumperShape, {
-        depth: 0.125,
+        depth: 0.13,
         bevelEnabled: true,
-        bevelThickness: 0.014,
-        bevelSize: 0.014,
+        bevelThickness: 0.012,
+        bevelSize: 0.012,
         bevelSegments: 3,
       })
     );
@@ -263,22 +263,22 @@ export default function QiloTerminalCanvas({
     const bumperMat = trackMat(
       new THREE.MeshStandardMaterial({
         color: new THREE.Color(stateRef.current.activeFinish.hex),
-        metalness: 0.22,
-        roughness: 0.38,
+        metalness: 0.24,
+        roughness: 0.36,
       })
     );
     const bumperMesh = new THREE.Mesh(bumperGeo, bumperMat);
     bumperMesh.castShadow = !isSoftwareGl;
     phoneRoot.add(bumperMesh);
 
-    // 3. Front Obsidian Glass Bezel
-    const bezelShape = createRoundedRectShape(1.66, 3.52, 0.24);
+    // 3. Front Gorilla Armor Ultra-Thin Symmetrical Bezel
+    const bezelShape = createRoundedRectShape(1.74, 3.68, 0.095);
     const bezelGeo = trackGeo(
       new THREE.ExtrudeGeometry(bezelShape, {
-        depth: 0.014,
+        depth: 0.012,
         bevelEnabled: true,
-        bevelThickness: 0.006,
-        bevelSize: 0.006,
+        bevelThickness: 0.004,
+        bevelSize: 0.004,
         bevelSegments: 2,
       })
     );
@@ -291,10 +291,10 @@ export default function QiloTerminalCanvas({
       })
     );
     const bezelMesh = new THREE.Mesh(bezelGeo, bezelMat);
-    bezelMesh.position.z = 0.092;
+    bezelMesh.position.z = 0.095;
     phoneRoot.add(bezelMesh);
 
-    // 4. Edge-to-Edge Super Retina OLED Display (512x1060)
+    // 4. Edge-to-Edge Dynamic AMOLED 2X Display (512x1060)
     const screenCanvas = document.createElement('canvas');
     screenCanvas.width = 512;
     screenCanvas.height = 1060;
@@ -313,7 +313,7 @@ export default function QiloTerminalCanvas({
     screenTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
     textures.push(screenTexture);
 
-    const screenGeo = trackGeo(createRoundedScreenGeometry(1.58, 3.42, 0.21));
+    const screenGeo = trackGeo(createRoundedScreenGeometry(1.68, 3.6, 0.075));
     const screenMat = trackMat(
       new THREE.MeshBasicMaterial({
         map: screenTexture,
@@ -327,179 +327,227 @@ export default function QiloTerminalCanvas({
     screenMesh.position.set(0, 0, 0.107);
     phoneRoot.add(screenMesh);
 
-    // 5. Dynamic Island Cutout + Front FaceID / Camera Lens
-    const islandShape = createRoundedRectShape(0.42, 0.115, 0.057);
-    const islandGeo = trackGeo(
-      new THREE.ExtrudeGeometry(islandShape, {
-        depth: 0.005,
-        bevelEnabled: false,
-      })
-    );
-    islandGeo.center();
-    const islandMat = trackMat(
+    // 5. Centered Infinity-O Punch-Hole Front Camera + Upper Bezel Earpiece Slit
+    const darkHoleMat = trackMat(
       new THREE.MeshStandardMaterial({
         color: 0x020304,
         roughness: 0.08,
         metalness: 0.1,
       })
     );
-    const islandMesh = new THREE.Mesh(islandGeo, islandMat);
-    islandMesh.position.set(0, 1.54, 0.111);
-    phoneRoot.add(islandMesh);
-
-    const frontLensGeo = trackGeo(new THREE.CylinderGeometry(0.028, 0.028, 0.006, 18));
-    frontLensGeo.rotateX(Math.PI / 2);
     const sapphireLensMat = trackMat(
       new THREE.MeshPhysicalMaterial({
         color: 0x0c1b36,
-        metalness: 0.15,
+        metalness: 0.18,
         roughness: 0.04,
         clearcoat: 1.0,
       })
     );
+
+    const punchBezelGeo = trackGeo(new THREE.CylinderGeometry(0.032, 0.032, 0.004, 24));
+    punchBezelGeo.rotateX(Math.PI / 2);
+    const punchBezelMesh = new THREE.Mesh(punchBezelGeo, darkHoleMat);
+    punchBezelMesh.position.set(0, 1.71, 0.109);
+    phoneRoot.add(punchBezelMesh);
+
+    const frontLensGeo = trackGeo(new THREE.CylinderGeometry(0.02, 0.02, 0.005, 20));
+    frontLensGeo.rotateX(Math.PI / 2);
     const frontLensMesh = new THREE.Mesh(frontLensGeo, sapphireLensMat);
-    frontLensMesh.position.set(0.11, 1.54, 0.113);
+    frontLensMesh.position.set(0, 1.71, 0.111);
     phoneRoot.add(frontLensMesh);
 
-    // 6. Frosted Matte Textured Back Glass
-    const backGlassGeo = trackGeo(createRoundedScreenGeometry(1.66, 3.52, 0.24));
+    const speakerSlitGeo = trackGeo(new THREE.BoxGeometry(0.28, 0.012, 0.004));
+    const speakerSlitMesh = new THREE.Mesh(speakerSlitGeo, darkHoleMat);
+    speakerSlitMesh.position.set(0, 1.815, 0.108);
+    phoneRoot.add(speakerSlitMesh);
+
+    // 6. Frosted Matte Gorilla Armor Back Glass
+    const backGlassGeo = trackGeo(createRoundedScreenGeometry(1.74, 3.68, 0.095));
     backGlassGeo.rotateY(Math.PI);
     const backGlassMat = trackMat(
       new THREE.MeshStandardMaterial({
         color: 0x181b21,
-        metalness: 0.16,
-        roughness: 0.42,
+        metalness: 0.18,
+        roughness: 0.4,
       })
     );
     const backGlassMesh = new THREE.Mesh(backGlassGeo, backGlassMat);
-    backGlassMesh.position.set(0, 0, -0.098);
+    backGlassMesh.position.set(0, 0, -0.096);
     phoneRoot.add(backGlassMesh);
 
-    // 8. MagSafe Ring & Alignment Magnet on Rear Glass (accented by selected finish)
+    // 7. Qi2 Magnetic Ring & Alignment Bar on Rear Glass (accented by selected finish)
     const accentGlowMat = trackMat(
       new THREE.MeshStandardMaterial({
         color: new THREE.Color(stateRef.current.activeFinish.hex),
         emissive: new THREE.Color(stateRef.current.activeFinish.hex),
-        emissiveIntensity: 0.38,
+        emissiveIntensity: 0.36,
         metalness: 0.4,
         roughness: 0.3,
       })
     );
-    const magsafeRingGeo = trackGeo(new THREE.TorusGeometry(0.42, 0.02, 12, 48));
-    const magsafeRingMesh = new THREE.Mesh(magsafeRingGeo, accentGlowMat);
-    magsafeRingMesh.position.set(0, -0.08, -0.102);
-    phoneRoot.add(magsafeRingMesh);
+    const qi2RingGeo = trackGeo(new THREE.TorusGeometry(0.41, 0.018, 12, 48));
+    const qi2RingMesh = new THREE.Mesh(qi2RingGeo, accentGlowMat);
+    qi2RingMesh.position.set(0, -0.14, -0.1);
+    phoneRoot.add(qi2RingMesh);
 
-    const magsafeBarGeo = trackGeo(new THREE.BoxGeometry(0.045, 0.16, 0.01));
-    const magsafeBarMesh = new THREE.Mesh(magsafeBarGeo, accentGlowMat);
-    magsafeBarMesh.position.set(0, -0.64, -0.102);
-    phoneRoot.add(magsafeBarMesh);
+    const qi2BarGeo = trackGeo(new THREE.BoxGeometry(0.042, 0.15, 0.008));
+    const qi2BarMesh = new THREE.Mesh(qi2BarGeo, accentGlowMat);
+    qi2BarMesh.position.set(0, -0.69, -0.1);
+    phoneRoot.add(qi2BarMesh);
 
-    // 9. Iconic Pro Triple-Camera Plateau (top-left of rear face -> +X when viewed from behind)
-    const plateauShape = createRoundedRectShape(0.76, 0.78, 0.16);
-    const plateauGeo = trackGeo(
-      new THREE.ExtrudeGeometry(plateauShape, {
-        depth: 0.04,
+    // 8. Galaxy S26 Ultra Signature Vertical Camera Pill Plinth (top-left of rear face -> +X)
+    const islandShape = createRoundedRectShape(0.4, 1.18, 0.19);
+    const islandGeo = trackGeo(
+      new THREE.ExtrudeGeometry(islandShape, {
+        depth: 0.014,
         bevelEnabled: true,
-        bevelThickness: 0.014,
-        bevelSize: 0.014,
+        bevelThickness: 0.008,
+        bevelSize: 0.008,
         bevelSegments: 3,
       })
     );
-    plateauGeo.center();
-    const plateauMat = trackMat(
+    islandGeo.center();
+    const islandMat = trackMat(
       new THREE.MeshPhysicalMaterial({
-        color: 0x22262e,
-        metalness: 0.35,
-        roughness: 0.25,
-        clearcoat: 0.65,
+        color: 0x22262f,
+        metalness: 0.52,
+        roughness: 0.26,
+        clearcoat: 0.55,
       })
     );
-    const plateauMesh = new THREE.Mesh(plateauGeo, plateauMat);
-    plateauMesh.position.set(0.36, 1.24, -0.125);
-    phoneRoot.add(plateauMesh);
+    const islandMesh = new THREE.Mesh(islandGeo, islandMat);
+    islandMesh.position.set(0.47, 1.03, -0.108);
+    phoneRoot.add(islandMesh);
 
-    // 10. Three Pro Camera Lenses + Titanium Bezel Rings + Flash + LiDAR
-    const lensCoords: Array<[number, number]> = [
-      [0.52, 1.41], // Top-left (when facing back)
-      [0.52, 1.07], // Bottom-left
-      [0.2, 1.24], // Middle-right
-    ];
-    const outerRingGeo = trackGeo(new THREE.CylinderGeometry(0.145, 0.15, 0.045, 28));
+    // 9. Three Main Vertical Lenses (Ultra-Wide, 200MP Main, 5x Periscope Prism)
+    const mainCamYs = [1.42, 1.03, 0.64];
+    const camRingDarkMat = trackMat(
+      new THREE.MeshPhysicalMaterial({
+        color: 0x161920,
+        metalness: 0.72,
+        roughness: 0.22,
+        clearcoat: 0.4,
+      })
+    );
+    const outerRingGeo = trackGeo(new THREE.CylinderGeometry(0.142, 0.152, 0.04, 32));
     outerRingGeo.rotateX(Math.PI / 2);
-    const innerBarrelGeo = trackGeo(new THREE.CylinderGeometry(0.115, 0.115, 0.05, 24));
+    const rimChamferGeo = trackGeo(new THREE.TorusGeometry(0.132, 0.008, 10, 32));
+    const innerBarrelGeo = trackGeo(new THREE.CylinderGeometry(0.114, 0.114, 0.044, 28));
     innerBarrelGeo.rotateX(Math.PI / 2);
-    const rearOpticGeo = trackGeo(new THREE.CylinderGeometry(0.075, 0.075, 0.054, 24));
+    const rearOpticGeo = trackGeo(new THREE.CylinderGeometry(0.068, 0.068, 0.048, 24));
     rearOpticGeo.rotateX(Math.PI / 2);
+    const periscopeOpticGeo = trackGeo(new THREE.BoxGeometry(0.092, 0.068, 0.048));
 
-    lensCoords.forEach(([lx, ly]) => {
-      const ring = new THREE.Mesh(outerRingGeo, titaniumMat);
-      ring.position.set(lx, ly, -0.162);
+    mainCamYs.forEach((ly, idx) => {
+      const lx = 0.47;
+      const ring = new THREE.Mesh(outerRingGeo, camRingDarkMat);
+      ring.position.set(lx, ly, -0.132);
       phoneRoot.add(ring);
 
+      const chamfer = new THREE.Mesh(rimChamferGeo, titaniumMat);
+      chamfer.position.set(lx, ly, -0.151);
+      phoneRoot.add(chamfer);
+
       const barrel = new THREE.Mesh(innerBarrelGeo, bezelMat);
-      barrel.position.set(lx, ly, -0.165);
+      barrel.position.set(lx, ly, -0.134);
       phoneRoot.add(barrel);
 
-      const optic = new THREE.Mesh(rearOpticGeo, sapphireLensMat);
-      optic.position.set(lx, ly, -0.167);
+      const optic = new THREE.Mesh(
+        idx === 2 ? periscopeOpticGeo : rearOpticGeo,
+        sapphireLensMat
+      );
+      optic.position.set(lx, ly, -0.136);
       phoneRoot.add(optic);
     });
 
-    // True Tone Flash (top right of plateau) & LiDAR Scanner (bottom right)
-    const flashGeo = trackGeo(new THREE.CylinderGeometry(0.055, 0.055, 0.02, 20));
+    // 10. Secondary Column: Laser AF Sensor, Dual-Tone Flash & 3x Telephoto Lens
+    const afRingGeo = trackGeo(new THREE.CylinderGeometry(0.068, 0.072, 0.022, 24));
+    afRingGeo.rotateX(Math.PI / 2);
+    const afRingMesh = new THREE.Mesh(afRingGeo, camRingDarkMat);
+    afRingMesh.position.set(0.14, 1.4, -0.108);
+    phoneRoot.add(afRingMesh);
+
+    const afCoreGeo = trackGeo(new THREE.CylinderGeometry(0.042, 0.042, 0.026, 20));
+    afCoreGeo.rotateX(Math.PI / 2);
+    const afCoreMesh = new THREE.Mesh(afCoreGeo, darkHoleMat);
+    afCoreMesh.position.set(0.14, 1.4, -0.11);
+    phoneRoot.add(afCoreMesh);
+
+    const flashGeo = trackGeo(new THREE.CylinderGeometry(0.044, 0.044, 0.014, 20));
     flashGeo.rotateX(Math.PI / 2);
     const flashMat = trackMat(
       new THREE.MeshStandardMaterial({
         color: 0xfef3c7,
         emissive: 0xfde68a,
-        emissiveIntensity: 0.35,
-        roughness: 0.18,
+        emissiveIntensity: 0.32,
+        roughness: 0.16,
       })
     );
     const flashMesh = new THREE.Mesh(flashGeo, flashMat);
-    flashMesh.position.set(0.2, 1.46, -0.148);
+    flashMesh.position.set(0.14, 1.19, -0.104);
     phoneRoot.add(flashMesh);
 
-    const lidarMesh = new THREE.Mesh(flashGeo, islandMat);
-    lidarMesh.position.set(0.2, 1.02, -0.148);
-    phoneRoot.add(lidarMesh);
+    const teleOuterGeo = trackGeo(new THREE.CylinderGeometry(0.102, 0.108, 0.032, 28));
+    teleOuterGeo.rotateX(Math.PI / 2);
+    const teleOuterMesh = new THREE.Mesh(teleOuterGeo, camRingDarkMat);
+    teleOuterMesh.position.set(0.14, 0.96, -0.114);
+    phoneRoot.add(teleOuterMesh);
 
-    // 11. Authentic Side Buttons (Action Button, Volume Up/Down on left; Power & Camera Control on right)
+    const teleChamferGeo = trackGeo(new THREE.TorusGeometry(0.092, 0.006, 10, 28));
+    const teleChamferMesh = new THREE.Mesh(teleChamferGeo, titaniumMat);
+    teleChamferMesh.position.set(0.14, 0.96, -0.129);
+    phoneRoot.add(teleChamferMesh);
+
+    const teleOpticGeo = trackGeo(new THREE.CylinderGeometry(0.052, 0.052, 0.036, 22));
+    teleOpticGeo.rotateX(Math.PI / 2);
+    const teleOpticMesh = new THREE.Mesh(teleOpticGeo, sapphireLensMat);
+    teleOpticMesh.position.set(0.14, 0.96, -0.116);
+    phoneRoot.add(teleOpticMesh);
+
+    // 11. Authentic Samsung Right-Rail Controls (Volume Rocker + Power Key)
     const makeSidePill = (heightLen: number, mat: THREE.Material) => {
-      const geo = trackGeo(new THREE.CapsuleGeometry(0.022, heightLen, 6, 12));
+      const geo = trackGeo(new THREE.CapsuleGeometry(0.02, heightLen, 6, 12));
       return new THREE.Mesh(geo, mat);
     };
 
-    // Left rail buttons
-    const actionBtn = makeSidePill(0.12, accentGlowMat);
-    actionBtn.position.set(-0.908, 0.88, 0);
-    phoneRoot.add(actionBtn);
+    const volumeRocker = makeSidePill(0.42, titaniumMat);
+    volumeRocker.position.set(0.935, 0.62, 0);
+    phoneRoot.add(volumeRocker);
 
-    const volUpBtn = makeSidePill(0.24, titaniumMat);
-    volUpBtn.position.set(-0.908, 0.54, 0);
-    phoneRoot.add(volUpBtn);
+    const powerKey = makeSidePill(0.22, titaniumMat);
+    powerKey.position.set(0.935, 0.12, 0);
+    phoneRoot.add(powerKey);
 
-    const volDownBtn = makeSidePill(0.24, titaniumMat);
-    volDownBtn.position.set(-0.908, 0.18, 0);
-    phoneRoot.add(volDownBtn);
+    // 12. Bottom Edge: Integrated S-Pen Clicker Cap, USB-C Port & Speaker Grille
+    const spenShape = createRoundedRectShape(0.135, 0.072, 0.03);
+    const spenGeo = trackGeo(
+      new THREE.ExtrudeGeometry(spenShape, {
+        depth: 0.016,
+        bevelEnabled: true,
+        bevelThickness: 0.004,
+        bevelSize: 0.004,
+        bevelSegments: 2,
+      })
+    );
+    spenGeo.center();
+    spenGeo.rotateX(Math.PI / 2);
+    const spenMesh = new THREE.Mesh(spenGeo, accentGlowMat);
+    spenMesh.position.set(-0.6, -1.912, 0);
+    phoneRoot.add(spenMesh);
 
-    // Right rail buttons (Power + Camera Control)
-    const powerBtn = makeSidePill(0.36, titaniumMat);
-    powerBtn.position.set(0.908, 0.48, 0);
-    phoneRoot.add(powerBtn);
-
-    const cameraCtrlBtn = makeSidePill(0.22, bezelMat);
-    cameraCtrlBtn.position.set(0.904, -0.62, 0);
-    phoneRoot.add(cameraCtrlBtn);
-
-    // 12. Bottom USB-C Port & Speaker Grilles
     const usbcShape = createRoundedRectShape(0.22, 0.06, 0.028);
     const usbcGeo = trackGeo(new THREE.ShapeGeometry(usbcShape));
     usbcGeo.rotateX(Math.PI / 2);
-    const usbcMesh = new THREE.Mesh(usbcGeo, islandMat);
-    usbcMesh.position.set(0, -1.848, 0);
+    const usbcMesh = new THREE.Mesh(usbcGeo, darkHoleMat);
+    usbcMesh.position.set(0, -1.913, 0);
     phoneRoot.add(usbcMesh);
+
+    const speakerSlotShape = createRoundedRectShape(0.28, 0.032, 0.014);
+    const speakerSlotGeo = trackGeo(new THREE.ShapeGeometry(speakerSlotShape));
+    speakerSlotGeo.rotateX(Math.PI / 2);
+    const speakerSlotMesh = new THREE.Mesh(speakerSlotGeo, darkHoleMat);
+    speakerSlotMesh.position.set(0.42, -1.913, 0);
+    phoneRoot.add(speakerSlotMesh);
 
     // Pre-compile shaders on hardware GPUs
     if (!isSoftwareGl) {
@@ -588,8 +636,8 @@ export default function QiloTerminalCanvas({
       const signX = section.pose.x >= 0 ? 1 : -1;
 
       const mobileScale = extraNarrow
-        ? Math.min(Math.max(section.pose.scale * 0.36, 0.37), 0.42)
-        : Math.min(Math.max(section.pose.scale * 0.46, 0.45), 0.52);
+        ? Math.min(Math.max(section.pose.scale * 0.35, 0.36), 0.41)
+        : Math.min(Math.max(section.pose.scale * 0.45, 0.44), 0.51);
 
       // Target choreography
       const targetX = mobile ? 0 : signX * colWorldX;
@@ -619,7 +667,7 @@ export default function QiloTerminalCanvas({
       const nextScale = THREE.MathUtils.damp(phoneRoot.scale.x, targetScale, dampSpeed, delta);
       phoneRoot.scale.setScalar(nextScale);
 
-      // Smoothly transition finish color on MagSafe bumper, Action Button, MagSafe back ring & rim light
+      // Smoothly transition finish color on Qi2 bumper, S-Pen cap, Qi2 back ring & rim light
       _targetColor.set(finish.hex);
       bumperMat.color.lerp(_targetColor, 1 - Math.exp(-8 * delta));
       accentGlowMat.color.lerp(_targetColor, 1 - Math.exp(-8 * delta));
@@ -676,8 +724,8 @@ export default function QiloTerminalCanvas({
   if (contextLost) {
     return (
       <div className="fixed inset-0 z-0 flex items-center justify-center bg-[#F6F8FB] pointer-events-none">
-        <div className="w-56 h-[430px] rounded-[40px] border-2 border-slate-300 bg-[#0B111B] flex flex-col items-center justify-center p-6 text-center shadow-2xl">
-          <div className="mb-auto mt-2 h-4 w-16 rounded-full bg-black" />
+        <div className="w-56 h-[438px] rounded-[16px] border-2 border-slate-300 bg-[#0B111B] flex flex-col items-center justify-center p-6 text-center shadow-2xl">
+          <div className="mb-auto mt-1 h-2.5 w-2.5 rounded-full bg-black ring-1 ring-slate-700" />
           <span className="font-display text-4xl font-extrabold italic tracking-tight text-[#1CE388]">
             QILO POS
           </span>

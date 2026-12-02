@@ -63,7 +63,7 @@ export const QILO_SECTIONS: QiloSectionData[] = [
   {
     id: 'hero',
     kicker: 'APLIKASI KASIR QILO POS',
-    headline: 'SIAP SEBELUM ANTRIAN.',
+    headline: 'BISNIS NAIK LEVEL MULAI DI SINI.',
     description:
       'Aplikasi kasir Android 100% Offline-First untuk kedai kopi dan F&B. Transaksi cepat tanpa sinyal, potong stok resep otomatis, dan pantau laba bersih lewat Web Dashboard.',
     alignment: 'left',
@@ -170,7 +170,7 @@ export const QILO_SECTIONS: QiloSectionData[] = [
     id: 'harga',
     navLabel: 'Harga',
     kicker: 'PAKET SOFTWARE QILO POS',
-    headline: 'BISNIS NAIK LEVEL MULAI DI SINI.',
+    headline: 'SIAP SEBELUM ANTRIAN.',
     description:
       'Pilih tema antarmuka dan paket langganan software Qilo sesuai kebutuhan outlet Anda. Aktif dalam lima menit dengan uji coba gratis.',
     alignment: 'left',

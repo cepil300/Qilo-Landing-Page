@@ -205,7 +205,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-[#F6F8FB] bg-studio-grid text-[#0B111B]">
-      {/* Dynamic Studio Stage Glow tracking the active 3D iPhone side */}
+      {/* Dynamic Studio Stage Glow tracking the active 3D Galaxy S26 Ultra side */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 transition-transform duration-700 ease-out"
@@ -226,16 +226,20 @@ export default function App() {
       {/* Top Navigation Bar — 3-Zone Contract */}
       <header className="fixed inset-x-0 top-0 z-30 border-b border-slate-900/10 bg-[#F6F8FB]/92">
         <div className="mx-auto flex max-w-[1520px] items-center justify-between gap-4 px-5 py-3.5 sm:gap-8 sm:px-10 sm:py-4 lg:px-16">
-          {/* Zone 1: Single text wordmark */}
+          {/* Zone 1: Brand logo */}
           <a
             href="#hero"
             onClick={(e) => {
               e.preventDefault();
               scrollToSection('hero');
             }}
-            className="font-display text-2xl font-extrabold italic tracking-tight text-[#0B111B] whitespace-nowrap shrink-0"
+            className="flex items-center shrink-0"
           >
-            QI<span style={{ color: activeFinish.textHex }}>LO</span>
+            <img
+              src="/assets/aistudio/image_fbdcec10.png"
+              alt="Qilo Kasir & POS"
+              className="h-8 w-auto object-contain mix-blend-multiply sm:h-9"
+            />
           </a>
 
           {/* Zone 2: 4–5 clean single-line text nav links */}

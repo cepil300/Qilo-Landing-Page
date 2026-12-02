@@ -1,6 +1,6 @@
 /**
- * Procedural 2D canvas generator for the Super Retina OLED Qilo POS screen.
- * Canvas resolution: 512 x 1060 (tall edge-to-edge aspect ratio with Dynamic Island clearance).
+ * Procedural 2D canvas generator for the Dynamic AMOLED 2X Qilo POS screen.
+ * Canvas resolution: 512 x 1060 (edge-to-edge Galaxy S26 Ultra aspect with centered Infinity-O punch-hole clearance).
  */
 
 const SECTION_HEADERS = [
@@ -24,38 +24,38 @@ export function drawQiloScreen(
   ctx.fillStyle = '#070A0F';
   ctx.fillRect(0, 0, w, h);
 
-  // Status Bar (flanking the Dynamic Island cutout at center top)
+  // One UI Status Bar (flanking the centered Infinity-O punch-hole camera)
   ctx.fillStyle = '#F8FAFC';
   ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText('20:33', 38, 44);
+  ctx.fillText('20:33', 32, 42);
 
-  // Signal + 5G + Battery on right of Dynamic Island
+  // Signal + 5G + Battery on right
   ctx.textAlign = 'right';
   ctx.font = '700 17px "JetBrains Mono", monospace';
   ctx.fillStyle = '#CBD5E1';
-  ctx.fillText('5G', w - 82, 43);
+  ctx.fillText('5G', w - 76, 41);
 
   // Battery icon
   ctx.strokeStyle = '#94A3B8';
   ctx.lineWidth = 2;
-  roundRect(ctx, w - 70, 29, 34, 17, 4);
+  roundRect(ctx, w - 64, 27, 34, 17, 4);
   ctx.stroke();
   ctx.fillStyle = accentHex;
-  roundRect(ctx, w - 67, 32, 24, 11, 2);
+  roundRect(ctx, w - 61, 30, 24, 11, 2);
   ctx.fill();
 
-  // App sub-header below Dynamic Island
+  // App sub-header below status bar
   const headerSuffix = SECTION_HEADERS[sectionIndex] ?? 'QILO POS';
   ctx.fillStyle = accentHex;
   ctx.font = '700 17px "JetBrains Mono", monospace';
   ctx.textAlign = 'left';
-  ctx.fillText('QILO POS', 34, 110);
+  ctx.fillText('QILO POS', 32, 102);
 
   const qiloWidth = ctx.measureText('QILO POS').width;
   ctx.fillStyle = '#94A3B8';
   ctx.font = '600 16px "JetBrains Mono", monospace';
-  ctx.fillText(` | ${headerSuffix}`, 34 + qiloWidth, 110);
+  ctx.fillText(` | ${headerSuffix}`, 32 + qiloWidth, 102);
 
   // Subtle inner grid lines
   ctx.strokeStyle = 'rgba(255,255,255,0.035)';
