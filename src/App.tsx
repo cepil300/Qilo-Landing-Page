@@ -315,7 +315,7 @@ export default function App() {
               href={QILO_SITE_CONFIG.dashboardUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-full px-4 py-1.5 text-xs font-bold text-[#082F49] shadow-xs transition-transform hover:scale-[1.02] active:scale-[0.98] sm:px-5 sm:py-2 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#0B111B]"
+              className="rounded-full px-4 py-1.5 text-xs font-bold text-white shadow-xs transition-transform hover:scale-[1.02] active:scale-[0.98] sm:px-5 sm:py-2 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#0B111B]"
               style={{ backgroundColor: activeFinish.hex }}
             >
               Dashboard
@@ -453,7 +453,7 @@ export default function App() {
                             download="QiloPOS.apk"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 rounded-full px-5 py-3 text-xs font-bold text-[#082F49] shadow-sm transition-transform hover:scale-[1.02] active:scale-[0.98] sm:px-6 sm:py-3.5 sm:text-sm whitespace-nowrap"
+                            className="inline-flex items-center gap-2 rounded-full px-5 py-3 text-xs font-bold text-white shadow-sm transition-transform hover:scale-[1.02] active:scale-[0.98] sm:px-6 sm:py-3.5 sm:text-sm whitespace-nowrap"
                             style={{ backgroundColor: activeFinish.hex }}
                           >
                             <Download className="h-4 w-4" />
@@ -477,7 +477,7 @@ export default function App() {
                             download="QiloPOS.apk"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold text-[#082F49] shadow-sm transition-transform hover:scale-[1.02] active:scale-[0.98] sm:w-auto sm:px-7 whitespace-nowrap"
+                            className="inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold text-white shadow-sm transition-transform hover:scale-[1.02] active:scale-[0.98] sm:w-auto sm:px-7 whitespace-nowrap"
                             style={{ backgroundColor: activeFinish.hex }}
                           >
                             <span>Unduh Qilo Gratis</span>
