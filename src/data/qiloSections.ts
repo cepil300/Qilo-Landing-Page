@@ -68,7 +68,7 @@ export const QILO_SECTIONS: QiloSectionData[] = [
       'Aplikasi kasir Android gratis khusus untuk bisnis F&B. Catat transaksi cepat tanpa sinyal, sinkronisasi cloud, potong stok resep otomatis, dan pantau laba bersih lewat Web Dashboard.',
     alignment: 'left',
     stats: [
-      { value: '100%', label: 'MODE OFFLINE' },
+      { value: 'OFFLINE-FIRST', label: 'SIAP TANPA SINYAL' },
       { value: 'OTOMATIS', label: 'POTONG STOK RESEP' },
       { value: 'REAL-TIME', label: 'HPP & LABA BERSIH' },
       { value: 'CLOUD SYNC', label: 'WEB BACKOFFICE' },
@@ -106,13 +106,13 @@ export const QILO_SECTIONS: QiloSectionData[] = [
   {
     id: 'offline',
     navLabel: 'Offline',
-    kicker: '02 - ARSITEKTUR OFFLINE',
+    kicker: '02 - ARSITEKTUR OFFLINE-FIRST',
     headline: 'TETAP JALAN TANPA SINYAL.',
     description:
-      'Database lokal Room menjaga kasir tetap beroperasi penuh saat internet mati total, lalu menyinkronkan data transaksi dan shift ke Cloud saat online.',
+      'Database lokal Room menjaga kasir tetap beroperasi saat internet mati, lalu otomatis menyinkronkan data transaksi dan shift ke Cloud saat kembali online.',
     alignment: 'right',
     stats: [
-      { value: '100% LOKAL', label: 'DATABASE ROOM' },
+      { value: 'OFFLINE-FIRST', label: 'DATABASE LOKAL ROOM' },
       { value: 'AUTO-SYNC', label: 'CLOUD & BACKUP LOKAL' },
     ],
     pose: {
@@ -172,7 +172,7 @@ export const QILO_SECTIONS: QiloSectionData[] = [
     kicker: 'AKSES AWAL',
     headline: 'MULAI GRATIS SEKARANG.',
     description:
-      'Nikmati seluruh fitur sekarang tanpa biaya: kasir 100% offline, potong stok gramasi otomatis, Waste Log, kas kecil, hingga laporan laba bersih di Web Dashboard.',
+      'Nikmati seluruh fitur sekarang tanpa biaya: kasir offline-first dengan auto-sync, potong stok gramasi otomatis, Waste Log, kas kecil, hingga laporan laba bersih di Web Dashboard.',
     alignment: 'left',
     stats: [
       { value: 'RP 0K', label: 'QILO PRO BACKOFFICE' },
@@ -236,7 +236,7 @@ export const PRICING_TIERS: PricingTier[] = [
     hardwareNote: 'Android POS + Web Backoffice · Resep & HPP Real-Time',
     summary: 'Paket lengkap dengan potong stok gramasi otomatis, Waste Log, kas kecil, dan laporan laba bersih di Web Backoffice.',
     highlights: [
-      'Database lokal Room 100% offline & auto-sync Cloud',
+      'Database lokal Room offline-first & auto-sync Cloud',
       'Potong stok resep gramasi otomatis & Waste Log',
       'Pantau HPP, kas kecil & laba bersih di Web Backoffice',
     ],
