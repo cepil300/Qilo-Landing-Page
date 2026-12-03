@@ -211,17 +211,17 @@ export function drawQiloScreen(
     ctx.fillStyle = accentHex;
     ctx.fillText('SINKRONISASI CLOUD SAAT ONLINE', w / 2, 780);
   } else if (sectionIndex === 3) {
-    // SECTION 03: PEMBAYARAN & SHIFT (GAMBAR QRIS TOKO)
+    // SECTION 03: PEMBAYARAN & SHIFT (QRIS DINAMIS)
     ctx.fillStyle = accentHex;
     ctx.font = '700 22px "JetBrains Mono", monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('SCAN QRIS TOKO', w / 2, 175);
+    ctx.fillText('SCAN QRIS DINAMIS', w / 2, 175);
 
     ctx.fillStyle = '#FFFFFF';
     roundRect(ctx, w / 2 - 155, 220, 310, 310, 26);
     ctx.fill();
 
-    // Static QRIS Toko matrix
+    // Dynamic QRIS matrix
     ctx.fillStyle = '#07090C';
     const cell = 13;
     const startX = w / 2 - 124;

@@ -65,7 +65,7 @@ export const QILO_SECTIONS: QiloSectionData[] = [
     kicker: 'APLIKASI KASIR QILO POS',
     headline: 'BISNIS NAIK LEVEL MULAI DI SINI.',
     description:
-      'Aplikasi kasir Android gratis khusus untuk bisnis F&B. Catat transaksi cepat tanpa sinyal, sinkronisasi cloud, potong stok resep otomatis, dan pantau laba bersih lewat Web Dashboard.',
+      'Qilo adalah aplikasi POS & kasir gratis untuk usaha Anda. Transaksi tetap jalan tanpa sinyal, sinkronisasi cloud otomatis, potong stok gramasi resep, dan pantau laba bersih di Web Dashboard.',
     alignment: 'left',
     stats: [
       { value: 'OFFLINE-FIRST', label: 'SIAP TANPA SINYAL' },
@@ -88,10 +88,10 @@ export const QILO_SECTIONS: QiloSectionData[] = [
     kicker: '01 - KASIR KILAT',
     headline: 'CHECKOUT TANPA JEDA.',
     description:
-      'Antarmuka landscape satu sentuhan untuk pilih menu, varian, add-on, simpan pesanan (Hold Order), hingga cetak struk thermal Bluetooth seketika.',
+      'Antarmuka adaptif portrait & landscape satu sentuhan untuk pilih menu, varian, add-on, simpan pesanan (Hold Order), hingga cetak struk thermal Bluetooth seketika.',
     alignment: 'left',
     stats: [
-      { value: 'LANDSCAPE', label: 'OPTIMAL TABLET KASIR' },
+      { value: 'ADAPTIF', label: 'PORTRAIT & LANDSCAPE' },
       { value: 'HOLD ORDER', label: 'SIMPAN OPEN BILL' },
     ],
     pose: {
@@ -130,10 +130,10 @@ export const QILO_SECTIONS: QiloSectionData[] = [
     kicker: '03 - PEMBAYARAN & SHIFT',
     headline: 'TUNAI & QRIS LANGSUNG REKAP.',
     description:
-      'Tampilkan gambar QRIS toko langsung di layar kasir atau hitung kembalian tunai otomatis. Setiap transaksi langsung tercatat ke laporan buka-tutup shift.',
+      'Generate QRIS dinamis sesuai nominal tagihan langsung di layar kasir atau hitung kembalian tunai otomatis. Setiap transaksi langsung tercatat ke laporan buka-tutup shift.',
     alignment: 'left',
     stats: [
-      { value: 'TUNAI & QRIS', label: 'GAMBAR QRIS TOKO' },
+      { value: 'QRIS DINAMIS', label: 'NOMINAL OTOMATIS' },
       { value: 'TUTUP SHIFT', label: 'DETEKSI SELISIH KAS' },
     ],
     pose: {
@@ -221,12 +221,12 @@ export const PRICING_TIERS: PricingTier[] = [
     id: 'starter',
     name: 'Qilo Starter',
     monthlyPrice: 'Rp 99.000',
-    hardwareNote: 'Aplikasi Kasir Android · Offline Mode · Cetak Bluetooth',
-    summary: 'Cocok untuk kedai kopi dan outlet F&B rintisan dengan kasir offline cepat, QRIS toko, dan cetak struk thermal.',
+    hardwareNote: 'Aplikasi Kasir Android · Offline-First · Cetak Bluetooth',
+    summary: 'Cocok untuk toko retail, kedai kopi, dan usaha rintisan dengan kasir cepat, QRIS dinamis, dan cetak struk thermal.',
     highlights: [
-      'Kasir landscape cepat, varian menu & add-on',
+      'Kasir cepat portrait & landscape, varian menu & add-on',
       'Hold Order (Open Bill) & cetak struk thermal Bluetooth',
-      'Tampilan QRIS toko & rekap buka-tutup shift kasir',
+      'QRIS dinamis sesuai nominal & rekap buka-tutup shift kasir',
     ],
   },
   {

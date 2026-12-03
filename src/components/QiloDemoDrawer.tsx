@@ -301,7 +301,7 @@ export default function QiloDemoDrawer({
                         : undefined
                     }
                   >
-                    QRIS Toko
+                    QRIS Dinamis
                   </button>
                   <button
                     type="button"
@@ -362,7 +362,7 @@ export default function QiloDemoDrawer({
                     </span>
                   </div>
                   <p className="mt-1.5 text-xs text-slate-700">
-                    Metode {receiptPaid.method === 'qris' ? 'QRIS Toko' : 'Tunai'} sebesar{' '}
+                    Metode {receiptPaid.method === 'qris' ? 'QRIS Dinamis' : 'Tunai'} sebesar{' '}
                     <span className="font-mono-tabular font-semibold text-[#0B111B]">
                       {formatRupiah(receiptPaid.total)}
                     </span>{' '}
