@@ -6,7 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    base: '/qilo-landing-page/',
+    base: '/Qilo-Landing-Page/',
     plugins: [
       react(),
       tailwindcss(),
