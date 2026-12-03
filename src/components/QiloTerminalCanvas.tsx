@@ -3,12 +3,17 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import { FinishOption, QILO_SECTIONS } from '../data/qiloSections';
-import { drawQiloScreen } from '../lib/qiloScreenTexture';
+import {
+  drawQiloScreen,
+  hasScreenScreenshot,
+  subscribeScreenAssets,
+} from '../lib/qiloScreenTexture';
 
 interface QiloTerminalCanvasProps {
   activeSection: number;
   activeFinish: FinishOption;
   reducedMotion: boolean;
+  embedded?: boolean;
 }
 
 const _targetColor = new THREE.Color();
@@ -73,6 +78,7 @@ export default function QiloTerminalCanvas({
   activeSection,
   activeFinish,
   reducedMotion,
+  embedded = false,
 }: QiloTerminalCanvasProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [contextLost, setContextLost] = useState(false);
@@ -81,8 +87,9 @@ export default function QiloTerminalCanvas({
     activeSection,
     activeFinish,
     reducedMotion,
+    embedded,
   });
-  stateRef.current = { activeSection, activeFinish, reducedMotion };
+  stateRef.current = { activeSection, activeFinish, reducedMotion, embedded };
 
   useEffect(() => {
     const container = mountRef.current;
@@ -130,7 +137,7 @@ export default function QiloTerminalCanvas({
     canvasEl.style.display = 'block';
     canvasEl.style.width = '100%';
     canvasEl.style.height = '100%';
-    canvasEl.style.touchAction = 'pan-y';
+    canvasEl.style.touchAction = embedded ? 'none' : 'pan-y';
     container.appendChild(canvasEl);
 
     const onContextLost = (e: Event) => {
@@ -148,7 +155,7 @@ export default function QiloTerminalCanvas({
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 40);
-    camera.position.set(0, 0.16, 7.4);
+    camera.position.set(0, embedded ? 0 : 0.16, 7.4);
     camera.lookAt(0, 0, 0);
 
     // Studio reflection environment
@@ -204,27 +211,37 @@ export default function QiloTerminalCanvas({
     const phoneRoot = new THREE.Group();
     scene.add(phoneRoot);
 
-    const initialPose = QILO_SECTIONS[0].pose;
-    const isNarrow = width < 1024;
-    const isExtraNarrow = width < 640;
-    const worldH = 2 * 7.4 * Math.tan(THREE.MathUtils.degToRad(17));
-    const worldW = worldH * (width / Math.max(height, 1));
-    const stageWidthPx = Math.min(width, 1520) - (width >= 1024 ? 128 : 48);
-    const colWorldX = ((stageWidthPx * 0.25) / Math.max(width, 1)) * worldW;
-    const signX = initialPose.x >= 0 ? 1 : -1;
-    const initialMobileScale = isExtraNarrow
-      ? Math.min(Math.max(initialPose.scale * 0.35, 0.36), 0.41)
-      : Math.min(Math.max(initialPose.scale * 0.45, 0.44), 0.51);
-    phoneRoot.position.set(
-      isNarrow ? 0 : signX * colWorldX,
-      isNarrow ? (isExtraNarrow ? 0.92 : 0.76) : initialPose.y,
-      0
-    );
-    phoneRoot.rotation.set(initialPose.rotX, initialPose.rotY, initialPose.rotZ);
-    phoneRoot.scale.setScalar(isNarrow ? initialMobileScale : initialPose.scale);
+    const initialPose = (QILO_SECTIONS[stateRef.current.activeSection] ?? QILO_SECTIONS[0]).pose;
+    if (embedded) {
+      phoneRoot.position.set(0, 0, 0);
+      phoneRoot.rotation.set(
+        initialPose.rotX * 0.5,
+        initialPose.rotY * 0.5,
+        initialPose.rotZ * 0.5
+      );
+      phoneRoot.scale.setScalar(0.92);
+    } else {
+      const isNarrow = width < 1024;
+      const isExtraNarrow = width < 640;
+      const worldH = 2 * 7.4 * Math.tan(THREE.MathUtils.degToRad(17));
+      const worldW = worldH * (width / Math.max(height, 1));
+      const stageWidthPx = Math.min(width, 1520) - (width >= 1024 ? 128 : 48);
+      const colWorldX = ((stageWidthPx * 0.25) / Math.max(width, 1)) * worldW;
+      const signX = initialPose.x >= 0 ? 1 : -1;
+      const initialMobileScale = isExtraNarrow
+        ? Math.min(Math.max(initialPose.scale * 0.35, 0.36), 0.41)
+        : Math.min(Math.max(initialPose.scale * 0.45, 0.44), 0.51);
+      phoneRoot.position.set(
+        isNarrow ? 0 : signX * colWorldX,
+        isNarrow ? (isExtraNarrow ? 0.92 : 0.76) : initialPose.y,
+        0
+      );
+      phoneRoot.rotation.set(initialPose.rotX, initialPose.rotY, initialPose.rotZ);
+      phoneRoot.scale.setScalar(isNarrow ? initialMobileScale : initialPose.scale);
+    }
 
     // 1. Brushed Titanium Armor Chassis (Galaxy S26 Ultra crisp low-radius silhouette)
-    const titaniumShape = createRoundedRectShape(1.8, 3.74, 0.12);
+    const titaniumShape = createRoundedRectShape(1.8, 3.86, 0.12);
     const titaniumGeo = trackGeo(
       new THREE.ExtrudeGeometry(titaniumShape, {
         depth: 0.16,
@@ -249,7 +266,7 @@ export default function QiloTerminalCanvas({
     phoneRoot.add(titaniumMesh);
 
     // 2. Slim Protective Qi2 Bumper Rim (tracks active Qilo finish swatches)
-    const bumperShape = createRoundedFrameShape(1.87, 3.81, 0.15, 1.78, 3.72, 0.115);
+    const bumperShape = createRoundedFrameShape(1.87, 3.93, 0.15, 1.78, 3.84, 0.115);
     const bumperGeo = trackGeo(
       new THREE.ExtrudeGeometry(bumperShape, {
         depth: 0.13,
@@ -272,7 +289,7 @@ export default function QiloTerminalCanvas({
     phoneRoot.add(bumperMesh);
 
     // 3. Front Gorilla Armor Ultra-Thin Symmetrical Bezel
-    const bezelShape = createRoundedRectShape(1.74, 3.68, 0.095);
+    const bezelShape = createRoundedRectShape(1.74, 3.8, 0.095);
     const bezelGeo = trackGeo(
       new THREE.ExtrudeGeometry(bezelShape, {
         depth: 0.012,
@@ -294,15 +311,15 @@ export default function QiloTerminalCanvas({
     bezelMesh.position.z = 0.095;
     phoneRoot.add(bezelMesh);
 
-    // 4. Edge-to-Edge Dynamic AMOLED 2X Display (512x1060)
+    // 4. Edge-to-Edge Dynamic AMOLED 2X Display (512x1138 matching 1220x2712 screenshots)
     const screenCanvas = document.createElement('canvas');
     screenCanvas.width = 512;
-    screenCanvas.height = 1060;
+    screenCanvas.height = 1138;
     const screenCtx = screenCanvas.getContext('2d')!;
     drawQiloScreen(
       screenCtx,
       512,
-      1060,
+      1138,
       stateRef.current.activeSection,
       stateRef.current.activeFinish.hex,
       0
@@ -313,7 +330,7 @@ export default function QiloTerminalCanvas({
     screenTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
     textures.push(screenTexture);
 
-    const screenGeo = trackGeo(createRoundedScreenGeometry(1.68, 3.6, 0.075));
+    const screenGeo = trackGeo(createRoundedScreenGeometry(1.68, 3.73, 0.075));
     const screenMat = trackMat(
       new THREE.MeshBasicMaterial({
         map: screenTexture,
@@ -347,22 +364,22 @@ export default function QiloTerminalCanvas({
     const punchBezelGeo = trackGeo(new THREE.CylinderGeometry(0.032, 0.032, 0.004, 24));
     punchBezelGeo.rotateX(Math.PI / 2);
     const punchBezelMesh = new THREE.Mesh(punchBezelGeo, darkHoleMat);
-    punchBezelMesh.position.set(0, 1.71, 0.109);
+    punchBezelMesh.position.set(0, 1.77, 0.109);
     phoneRoot.add(punchBezelMesh);
 
     const frontLensGeo = trackGeo(new THREE.CylinderGeometry(0.02, 0.02, 0.005, 20));
     frontLensGeo.rotateX(Math.PI / 2);
     const frontLensMesh = new THREE.Mesh(frontLensGeo, sapphireLensMat);
-    frontLensMesh.position.set(0, 1.71, 0.111);
+    frontLensMesh.position.set(0, 1.77, 0.111);
     phoneRoot.add(frontLensMesh);
 
     const speakerSlitGeo = trackGeo(new THREE.BoxGeometry(0.28, 0.012, 0.004));
     const speakerSlitMesh = new THREE.Mesh(speakerSlitGeo, darkHoleMat);
-    speakerSlitMesh.position.set(0, 1.815, 0.108);
+    speakerSlitMesh.position.set(0, 1.875, 0.108);
     phoneRoot.add(speakerSlitMesh);
 
     // 6. Frosted Matte Gorilla Armor Back Glass
-    const backGlassGeo = trackGeo(createRoundedScreenGeometry(1.74, 3.68, 0.095));
+    const backGlassGeo = trackGeo(createRoundedScreenGeometry(1.74, 3.8, 0.095));
     backGlassGeo.rotateY(Math.PI);
     const backGlassMat = trackMat(
       new THREE.MeshStandardMaterial({
@@ -532,21 +549,21 @@ export default function QiloTerminalCanvas({
     spenGeo.center();
     spenGeo.rotateX(Math.PI / 2);
     const spenMesh = new THREE.Mesh(spenGeo, accentGlowMat);
-    spenMesh.position.set(-0.6, -1.912, 0);
+    spenMesh.position.set(-0.6, -1.972, 0);
     phoneRoot.add(spenMesh);
 
     const usbcShape = createRoundedRectShape(0.22, 0.06, 0.028);
     const usbcGeo = trackGeo(new THREE.ShapeGeometry(usbcShape));
     usbcGeo.rotateX(Math.PI / 2);
     const usbcMesh = new THREE.Mesh(usbcGeo, darkHoleMat);
-    usbcMesh.position.set(0, -1.913, 0);
+    usbcMesh.position.set(0, -1.973, 0);
     phoneRoot.add(usbcMesh);
 
     const speakerSlotShape = createRoundedRectShape(0.28, 0.032, 0.014);
     const speakerSlotGeo = trackGeo(new THREE.ShapeGeometry(speakerSlotShape));
     speakerSlotGeo.rotateX(Math.PI / 2);
     const speakerSlotMesh = new THREE.Mesh(speakerSlotGeo, darkHoleMat);
-    speakerSlotMesh.position.set(0.42, -1.913, 0);
+    speakerSlotMesh.position.set(0.42, -1.973, 0);
     phoneRoot.add(speakerSlotMesh);
 
     // Pre-compile shaders on hardware GPUs
@@ -565,6 +582,11 @@ export default function QiloTerminalCanvas({
       isDragging = true;
       prevPointerX = e.clientX;
       prevPointerY = e.clientY;
+      try {
+        canvasEl.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore if pointer capture is unsupported
+      }
     };
     const handlePointerMove = (e: PointerEvent) => {
       if (!isDragging) return;
@@ -572,11 +594,18 @@ export default function QiloTerminalCanvas({
       const dy = e.clientY - prevPointerY;
       prevPointerX = e.clientX;
       prevPointerY = e.clientY;
-      userDragRotY = THREE.MathUtils.clamp(userDragRotY + dx * 0.0085, -3.14, 3.14);
-      userDragRotX = THREE.MathUtils.clamp(userDragRotX + dy * 0.006, -0.75, 0.75);
+      userDragRotY = THREE.MathUtils.clamp(userDragRotY + dx * 0.01, -3.14, 3.14);
+      userDragRotX = THREE.MathUtils.clamp(userDragRotX + dy * 0.0075, -0.75, 0.75);
     };
-    const handlePointerUp = () => {
+    const handlePointerUp = (e: PointerEvent) => {
       isDragging = false;
+      try {
+        if (canvasEl.hasPointerCapture(e.pointerId)) {
+          canvasEl.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // Ignore if pointer capture is unsupported
+      }
     };
 
     canvasEl.addEventListener('pointerdown', handlePointerDown);
@@ -584,16 +613,20 @@ export default function QiloTerminalCanvas({
     window.addEventListener('pointerup', handlePointerUp);
     window.addEventListener('pointercancel', handlePointerUp);
 
-    // Resize listener
+    // Resize listener (handles both window resize & embedded container layout changes)
     const handleResize = () => {
       if (!container) return;
       const w = container.clientWidth || window.innerWidth;
       const h = container.clientHeight || window.innerHeight;
+      if (w === 0 || h === 0) return;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
     window.addEventListener('resize', handleResize);
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(handleResize) : null;
+    resizeObserver?.observe(container);
 
     // Animation loop
     const clock = new THREE.Clock();
@@ -601,6 +634,10 @@ export default function QiloTerminalCanvas({
     let lastScreenDrawTime = -1;
     let lastRenderedSection = -1;
     let lastRenderedFinish = '';
+    let screenAssetDirty = false;
+    const unsubscribeAssets = subscribeScreenAssets(() => {
+      screenAssetDirty = true;
+    });
 
     function afterDraw(cb: () => void) {
       const gl = renderer.getContext() as WebGL2RenderingContext;
@@ -621,30 +658,47 @@ export default function QiloTerminalCanvas({
     function tick() {
       const delta = Math.min(clock.getDelta(), 0.08);
       const elapsed = clock.getElapsedTime();
-      const { activeSection: secIdx, activeFinish: finish, reducedMotion: reduced } = stateRef.current;
+      const {
+        activeSection: secIdx,
+        activeFinish: finish,
+        reducedMotion: reduced,
+        embedded: isEmbedded,
+      } = stateRef.current;
 
       const section = QILO_SECTIONS[secIdx] ?? QILO_SECTIONS[0];
       const w = container?.clientWidth || window.innerWidth;
       const h = container?.clientHeight || window.innerHeight;
-      const mobile = w < 1024;
-      const extraNarrow = w < 640;
 
-      const worldH = 2 * 7.4 * Math.tan(THREE.MathUtils.degToRad(17));
-      const worldW = worldH * (w / Math.max(h, 1));
-      const stageWidthPx = Math.min(w, 1520) - (w >= 1024 ? 128 : 48);
-      const colWorldX = ((stageWidthPx * 0.25) / Math.max(w, 1)) * worldW;
-      const signX = section.pose.x >= 0 ? 1 : -1;
+      let targetX = 0;
+      let targetY = reduced ? 0 : Math.sin(elapsed * 1.4) * 0.025;
+      let targetScale = 0.92;
+      let baseRotX = section.pose.rotX * 0.5;
+      let baseRotY = section.pose.rotY * 0.5;
+      let baseRotZ = section.pose.rotZ * 0.5;
 
-      const mobileScale = extraNarrow
-        ? Math.min(Math.max(section.pose.scale * 0.35, 0.36), 0.41)
-        : Math.min(Math.max(section.pose.scale * 0.45, 0.44), 0.51);
+      if (!isEmbedded) {
+        const mobile = w < 1024;
+        const extraNarrow = w < 640;
 
-      // Target choreography
-      const targetX = mobile ? 0 : signX * colWorldX;
-      const targetY = mobile
-        ? (extraNarrow ? 0.92 : 0.76) + (reduced ? 0 : Math.sin(elapsed * 1.4) * 0.018)
-        : section.pose.y + (reduced ? 0 : Math.sin(elapsed * 1.4) * 0.03);
-      const targetScale = mobile ? mobileScale : section.pose.scale;
+        const worldH = 2 * 7.4 * Math.tan(THREE.MathUtils.degToRad(17));
+        const worldW = worldH * (w / Math.max(h, 1));
+        const stageWidthPx = Math.min(w, 1520) - (w >= 1024 ? 128 : 48);
+        const colWorldX = ((stageWidthPx * 0.25) / Math.max(w, 1)) * worldW;
+        const signX = section.pose.x >= 0 ? 1 : -1;
+
+        const mobileScale = extraNarrow
+          ? Math.min(Math.max(section.pose.scale * 0.35, 0.36), 0.41)
+          : Math.min(Math.max(section.pose.scale * 0.45, 0.44), 0.51);
+
+        targetX = mobile ? 0 : signX * colWorldX;
+        targetY = mobile
+          ? (extraNarrow ? 0.92 : 0.76) + (reduced ? 0 : Math.sin(elapsed * 1.4) * 0.018)
+          : section.pose.y + (reduced ? 0 : Math.sin(elapsed * 1.4) * 0.03);
+        targetScale = mobile ? mobileScale : section.pose.scale;
+        baseRotX = section.pose.rotX;
+        baseRotY = section.pose.rotY;
+        baseRotZ = section.pose.rotZ;
+      }
 
       // Gently spring back user drag when released
       if (!isDragging) {
@@ -652,10 +706,10 @@ export default function QiloTerminalCanvas({
         userDragRotY = THREE.MathUtils.damp(userDragRotY, 0, 3.2, delta);
       }
 
-      const targetRotX = section.pose.rotX + userDragRotX;
+      const targetRotX = baseRotX + userDragRotX;
       const targetRotY =
-        section.pose.rotY + userDragRotY + (reduced ? 0 : Math.sin(elapsed * 0.7) * 0.035);
-      const targetRotZ = section.pose.rotZ;
+        baseRotY + userDragRotY + (reduced ? 0 : Math.sin(elapsed * 0.7) * 0.04);
+      const targetRotZ = baseRotZ;
 
       const dampSpeed = reduced ? 18 : 5.5;
       phoneRoot.position.x = THREE.MathUtils.damp(phoneRoot.position.x, targetX, dampSpeed, delta);
@@ -674,15 +728,17 @@ export default function QiloTerminalCanvas({
       accentGlowMat.emissive.lerp(_targetColor, 1 - Math.exp(-8 * delta));
       rimLight.color.lerp(_targetColor, 1 - Math.exp(-8 * delta));
 
-      // Redraw procedural screen texture on section/finish change or ~15fps when animated
-      const needsAnimatedScreen = !reduced && secIdx === 3;
+      // Redraw procedural/screenshot texture on load, section/finish change, or ~15fps when animated
+      const needsAnimatedScreen = !reduced && secIdx === 3 && !hasScreenScreenshot(secIdx);
       if (
+        screenAssetDirty ||
         secIdx !== lastRenderedSection ||
         finish.id !== lastRenderedFinish ||
         (needsAnimatedScreen && elapsed - lastScreenDrawTime > 0.07)
       ) {
-        drawQiloScreen(screenCtx, 512, 1060, secIdx, finish.hex, elapsed);
+        drawQiloScreen(screenCtx, 512, 1138, secIdx, finish.hex, elapsed);
         screenTexture.needsUpdate = true;
+        screenAssetDirty = false;
         lastScreenDrawTime = elapsed;
         lastRenderedSection = secIdx;
         lastRenderedFinish = finish.id;
@@ -702,6 +758,8 @@ export default function QiloTerminalCanvas({
     return () => {
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
+      unsubscribeAssets();
+      resizeObserver?.disconnect();
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerup', handlePointerUp);
@@ -719,12 +777,18 @@ export default function QiloTerminalCanvas({
         container.removeChild(canvasEl);
       }
     };
-  }, []);
+  }, [embedded]);
 
   if (contextLost) {
     return (
-      <div className="fixed inset-0 z-0 flex items-center justify-center bg-[#F6F8FB] pointer-events-none">
-        <div className="w-56 h-[438px] rounded-[16px] border-2 border-slate-300 bg-[#0B111B] flex flex-col items-center justify-center p-6 text-center shadow-2xl">
+      <div
+        className={
+          embedded
+            ? 'flex h-[360px] w-full items-center justify-center pointer-events-none'
+            : 'fixed inset-0 z-0 flex items-center justify-center bg-[#F6F8FB] pointer-events-none'
+        }
+      >
+        <div className="w-48 h-[340px] rounded-[16px] border-2 border-slate-300 bg-[#0B111B] flex flex-col items-center justify-center p-6 text-center shadow-2xl">
           <div className="mb-auto mt-1 h-2.5 w-2.5 rounded-full bg-black ring-1 ring-slate-700" />
           <span
             className="font-display text-4xl font-extrabold italic tracking-tight"
@@ -745,7 +809,11 @@ export default function QiloTerminalCanvas({
     <div
       ref={mountRef}
       aria-label="Pratinjau 3D interaktif aplikasi kasir Qilo POS — seret untuk memutar"
-      className="fixed inset-0 z-10 cursor-grab active:cursor-grabbing"
+      className={
+        embedded
+          ? 'relative h-[370px] w-full cursor-grab active:cursor-grabbing touch-none select-none sm:h-[400px] md:h-[360px]'
+          : 'fixed inset-0 z-10 cursor-grab active:cursor-grabbing'
+      }
     />
   );
 }

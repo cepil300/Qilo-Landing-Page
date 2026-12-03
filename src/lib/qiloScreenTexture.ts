@@ -1,16 +1,98 @@
 /**
- * Procedural 2D canvas generator for the Dynamic AMOLED 2X Qilo POS screen.
+ * Procedural 2D canvas & screenshot renderer for the Dynamic AMOLED 2X Qilo POS screen.
  * Canvas resolution: 512 x 1060 (edge-to-edge Galaxy S26 Ultra aspect with centered Infinity-O punch-hole clearance).
  */
 
 const SECTION_HEADERS = [
   'SHIFT AKTIF',
   'MENU & ADD-ON',
-  'OFFLINE ENGINE',
-  'PEMBAYARAN',
   'LABA BERSIH HARI INI',
+  'PEMBAYARAN',
+  'SISTEM & SYNC',
   'WEB BACKOFFICE',
 ];
+
+const SECTION_SCREENSHOTS: Partial<Record<number, string>> = {
+  0: `${import.meta.env.BASE_URL}assets/aistudio/image_fda0f912.png`,
+  1: `${import.meta.env.BASE_URL}assets/aistudio/2_99f267c0.jpeg`,
+  2: `${import.meta.env.BASE_URL}assets/aistudio/5_ce416043.jpeg`,
+  3: `${import.meta.env.BASE_URL}assets/aistudio/4_a09b4223.jpeg`,
+  4: `${import.meta.env.BASE_URL}assets/aistudio/3_ef53d33d.jpeg`,
+  5: `${import.meta.env.BASE_URL}assets/aistudio/image_fda0f912.png`,
+};
+
+type AssetEntry = {
+  img: HTMLImageElement;
+  status: 'loading' | 'loaded' | 'error';
+};
+
+const assetCache = new Map<string, AssetEntry>();
+const assetListeners = new Set<() => void>();
+
+export function subscribeScreenAssets(listener: () => void): () => void {
+  assetListeners.add(listener);
+  return () => {
+    assetListeners.delete(listener);
+  };
+}
+
+function getScreenAsset(src: string): HTMLImageElement | null {
+  if (typeof Image === 'undefined') return null;
+  let entry = assetCache.get(src);
+  if (!entry) {
+    const img = new Image();
+    entry = { img, status: 'loading' };
+    assetCache.set(src, entry);
+    img.onload = () => {
+      entry!.status = 'loaded';
+      assetListeners.forEach((fn) => fn());
+    };
+    img.onerror = () => {
+      entry!.status = 'error';
+    };
+    img.src = src;
+  }
+  return entry.status === 'loaded' && entry.img.naturalWidth > 0 ? entry.img : null;
+}
+
+if (typeof Image !== 'undefined') {
+  Object.values(SECTION_SCREENSHOTS).forEach((src) => {
+    if (src) getScreenAsset(src);
+  });
+}
+
+function drawImageCover(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  w: number,
+  h: number
+) {
+  const imgRatio = img.naturalWidth / img.naturalHeight;
+  const targetRatio = w / h;
+  let sx = 0;
+  let sy = 0;
+  let sw = img.naturalWidth;
+  let sh = img.naturalHeight;
+
+  if (imgRatio > targetRatio) {
+    sw = img.naturalHeight * targetRatio;
+    sx = (img.naturalWidth - sw) / 2;
+  } else {
+    sh = img.naturalWidth / targetRatio;
+    sy = (img.naturalHeight - sh) / 2;
+  }
+
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+  ctx.restore();
+}
+
+export function hasScreenScreenshot(sectionIndex: number): boolean {
+  const src = SECTION_SCREENSHOTS[sectionIndex];
+  return Boolean(src && getScreenAsset(src));
+}
 
 export function drawQiloScreen(
   ctx: CanvasRenderingContext2D,
@@ -20,6 +102,15 @@ export function drawQiloScreen(
   accentHex: string,
   elapsed: number
 ) {
+  const screenshotSrc = SECTION_SCREENSHOTS[sectionIndex];
+  if (screenshotSrc) {
+    const screenshotImg = getScreenAsset(screenshotSrc);
+    if (screenshotImg) {
+      drawImageCover(ctx, screenshotImg, w, h);
+      return;
+    }
+  }
+
   // Deep OLED Qilo dark canvas
   ctx.fillStyle = '#070A0F';
   ctx.fillRect(0, 0, w, h);
@@ -183,8 +274,8 @@ export function drawQiloScreen(
     ctx.textAlign = 'center';
     ctx.font = '700 18px "JetBrains Mono", monospace';
     ctx.fillText('+ ADD-ON & CATATAN • CETAK BLUETOOTH', w / 2, 862);
-  } else if (sectionIndex === 2) {
-    // SECTION 02: ARSITEKTUR OFFLINE (OFFLINE ENGINE & ROOM DB)
+  } else if (sectionIndex === 4) {
+    // SECTION 04: ARSITEKTUR SISTEM (OFFLINE-FIRST & ROOM DB)
     ctx.fillStyle = '#F8FAFC';
     ctx.font = '800 112px "Barlow Condensed", sans-serif';
     ctx.textAlign = 'center';
@@ -253,8 +344,8 @@ export function drawQiloScreen(
     ctx.fillStyle = accentHex;
     ctx.font = '700 18px "JetBrains Mono", monospace';
     ctx.fillText('TUNAI & QRIS • OTOMATIS MASUK SHIFT', w / 2, 835);
-  } else if (sectionIndex === 4) {
-    // SECTION 04: STOK & LABA REAL-TIME
+  } else if (sectionIndex === 2) {
+    // SECTION 02: STOK & LABA REAL-TIME
     ctx.fillStyle = '#F8FAFC';
     ctx.font = '700 52px "JetBrains Mono", monospace';
     ctx.textAlign = 'left';
