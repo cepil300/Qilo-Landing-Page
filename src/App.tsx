@@ -592,7 +592,7 @@ export default function App() {
 
                     <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-900/10 pt-4 sm:pt-5">
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-500 sm:gap-x-4">
-                        <span>© 2026 Qilo Kasir</span>
+                        <span>© 2026 Qilo POS</span>
                         <span aria-hidden="true">·</span>
                         <a
                           href={QILO_SITE_CONFIG.dashboardUrl}
