@@ -217,7 +217,7 @@ export default function QiloTerminalCanvas({
       : Math.min(Math.max(initialPose.scale * 0.45, 0.44), 0.51);
     phoneRoot.position.set(
       isNarrow ? 0 : signX * colWorldX,
-      isNarrow ? (isExtraNarrow ? 1.04 : 0.86) : initialPose.y,
+      isNarrow ? (isExtraNarrow ? 0.92 : 0.76) : initialPose.y,
       0
     );
     phoneRoot.rotation.set(initialPose.rotX, initialPose.rotY, initialPose.rotZ);
@@ -642,7 +642,7 @@ export default function QiloTerminalCanvas({
       // Target choreography
       const targetX = mobile ? 0 : signX * colWorldX;
       const targetY = mobile
-        ? (extraNarrow ? 1.04 : 0.86) + (reduced ? 0 : Math.sin(elapsed * 1.4) * 0.018)
+        ? (extraNarrow ? 0.92 : 0.76) + (reduced ? 0 : Math.sin(elapsed * 1.4) * 0.018)
         : section.pose.y + (reduced ? 0 : Math.sin(elapsed * 1.4) * 0.03);
       const targetScale = mobile ? mobileScale : section.pose.scale;
 
@@ -726,7 +726,10 @@ export default function QiloTerminalCanvas({
       <div className="fixed inset-0 z-0 flex items-center justify-center bg-[#F6F8FB] pointer-events-none">
         <div className="w-56 h-[438px] rounded-[16px] border-2 border-slate-300 bg-[#0B111B] flex flex-col items-center justify-center p-6 text-center shadow-2xl">
           <div className="mb-auto mt-1 h-2.5 w-2.5 rounded-full bg-black ring-1 ring-slate-700" />
-          <span className="font-display text-4xl font-extrabold italic tracking-tight text-[#1CE388]">
+          <span
+            className="font-display text-4xl font-extrabold italic tracking-tight"
+            style={{ color: activeFinish.hex }}
+          >
             QILO POS
           </span>
           <span className="mt-2 font-mono-tabular text-xs text-slate-400">

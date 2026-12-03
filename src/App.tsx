@@ -3,25 +3,28 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { ArrowDown, ArrowRight, ExternalLink } from 'lucide-react';
+import { ArrowDown, ArrowRight, Download, ExternalLink, Menu, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import QiloDemoDrawer from './components/QiloDemoDrawer';
+import QiloMobilePhonePreview from './components/QiloMobilePhonePreview';
 import QiloTerminalCanvas from './components/QiloTerminalCanvas';
 import { QILO_SITE_CONFIG } from './config/siteConfig';
 import {
   FINISH_OPTIONS,
   FinishId,
-  PRICING_TIERS,
   QILO_SECTIONS,
 } from './data/qiloSections';
 
 export default function App() {
   const [activeSection, setActiveSection] = useState(0);
-  const [selectedFinishId, setSelectedFinishId] = useState<FinishId>('mint');
+  const [selectedFinishId, setSelectedFinishId] = useState<FinishId>('cobalt');
   const [selectedPlanId, setSelectedPlanId] = useState<string>('pro');
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [drawerTab, setDrawerTab] = useState<'pos' | 'order'>('pos');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
 
   const sectionRefs = useRef<Array<HTMLElement | null>>([]);
   const activeSectionRef = useRef(activeSection);
@@ -45,7 +48,10 @@ export default function App() {
     }
 
     const startY = window.scrollY;
-    const targetY = target.offsetTop;
+    const isDesktopViewport = window.innerWidth >= 1024;
+    const headerOffset = isDesktopViewport ? 0 : 68;
+    const targetY =
+      clampedIdx === 0 ? 0 : Math.max(0, target.offsetTop - headerOffset);
     const distance = targetY - startY;
 
     setActiveSection(clampedIdx);
@@ -87,8 +93,15 @@ export default function App() {
     setReducedMotion(mq.matches);
     const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
     mq.addEventListener('change', onChange);
+
+    const desktopMq = window.matchMedia('(min-width: 1024px)');
+    setIsDesktop(desktopMq.matches);
+    const onDesktopChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    desktopMq.addEventListener('change', onDesktopChange);
+
     return () => {
       mq.removeEventListener('change', onChange);
+      desktopMq.removeEventListener('change', onDesktopChange);
       if (scrollAnimFrameRef.current) {
         cancelAnimationFrame(scrollAnimFrameRef.current);
       }
@@ -119,7 +132,8 @@ export default function App() {
         }
       },
       {
-        threshold: [0.25, 0.55],
+        threshold: [0.15, 0.35, 0.6],
+        rootMargin: '-12% 0px -25% 0px',
       }
     );
 
@@ -176,13 +190,8 @@ export default function App() {
   }, []);
 
   const activeFinish = useMemo(
-    () => FINISH_OPTIONS.find((f) => f.id === selectedFinishId) ?? FINISH_OPTIONS[0],
+    () => FINISH_OPTIONS.find((f) => f.id === selectedFinishId) ?? FINISH_OPTIONS[1],
     [selectedFinishId]
-  );
-
-  const activePlan = useMemo(
-    () => PRICING_TIERS.find((p) => p.id === selectedPlanId) ?? PRICING_TIERS[1],
-    [selectedPlanId]
   );
 
   const navItems = useMemo(
@@ -198,17 +207,29 @@ export default function App() {
     }
   };
 
-  const openDrawer = (tab: 'pos' | 'order') => {
-    setDrawerTab(tab);
-    setDrawerOpen(true);
+  const scrollToMobilePreview = () => {
+    if (window.innerWidth >= 1024) {
+      scrollToSection(QILO_SECTIONS[1].id);
+      return;
+    }
+    const previewEl = document.getElementById('mobile-preview');
+    if (!previewEl) {
+      scrollToSection(QILO_SECTIONS[1].id);
+      return;
+    }
+    const targetY = Math.max(0, previewEl.offsetTop - 68);
+    window.scrollTo({
+      top: targetY,
+      behavior: reducedMotionRef.current ? 'auto' : 'smooth',
+    });
   };
 
   return (
     <div className="relative min-h-screen bg-[#F6F8FB] bg-studio-grid text-[#0B111B]">
-      {/* Dynamic Studio Stage Glow tracking the active 3D Galaxy S26 Ultra side */}
+      {/* Dynamic Studio Stage Glow tracking the active 3D Galaxy S26 Ultra side (Desktop) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 transition-transform duration-700 ease-out"
+        className="pointer-events-none fixed inset-0 z-0 hidden transition-transform duration-700 ease-out lg:block"
         style={{
           background: `radial-gradient(640px circle at ${
             QILO_SECTIONS[activeSection]?.alignment === 'right' ? '28%' : '72%'
@@ -216,21 +237,24 @@ export default function App() {
         }}
       />
 
-      {/* Persistent Fixed 3D Hardware Stage */}
-      <QiloTerminalCanvas
-        activeSection={activeSection}
-        activeFinish={activeFinish}
-        reducedMotion={reducedMotion}
-      />
+      {/* Persistent Fixed 3D Hardware Stage (Desktop >= 1024px) */}
+      {isDesktop && (
+        <QiloTerminalCanvas
+          activeSection={activeSection}
+          activeFinish={activeFinish}
+          reducedMotion={reducedMotion}
+        />
+      )}
 
-      {/* Top Navigation Bar — 3-Zone Contract */}
-      <header className="fixed inset-x-0 top-0 z-30 border-b border-slate-900/10 bg-[#F6F8FB]/92">
-        <div className="mx-auto flex max-w-[1520px] items-center justify-between gap-4 px-5 py-3.5 sm:gap-8 sm:px-10 sm:py-4 lg:px-16">
+      {/* Top Navigation Bar — Clean 1-Row Mobile & Desktop Header */}
+      <header className="fixed inset-x-0 top-0 z-30 border-b border-slate-900/10 bg-[#F6F8FB]/94 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1520px] items-center justify-between gap-3 px-4 py-3 sm:gap-8 sm:px-10 sm:py-4 lg:px-16">
           {/* Zone 1: Brand logo */}
           <a
             href="#hero"
             onClick={(e) => {
               e.preventDefault();
+              setMobileMenuOpen(false);
               scrollToSection('hero');
             }}
             className="flex items-center shrink-0"
@@ -238,11 +262,11 @@ export default function App() {
             <img
               src="/assets/aistudio/image_fbdcec10.png"
               alt="Qilo Kasir & POS"
-              className="h-8 w-auto object-contain mix-blend-multiply sm:h-9"
+              className="h-7 w-auto object-contain mix-blend-multiply sm:h-9"
             />
           </a>
 
-          {/* Zone 2: 4–5 clean single-line text nav links */}
+          {/* Zone 2: 4–5 clean single-line text nav links (Tablet & Desktop) */}
           <nav
             aria-label="Navigasi utama"
             className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600"
@@ -275,22 +299,64 @@ export default function App() {
             })}
           </nav>
 
-          {/* Zone 3: 1 primary CTA */}
-          <div className="flex items-center shrink-0">
-            <button
-              type="button"
-              onClick={() => openDrawer('pos')}
-              className="rounded-full px-4 py-2 text-xs font-bold text-[#041E14] shadow-xs transition-transform hover:scale-[1.02] active:scale-[0.98] sm:px-5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#0B111B]"
+          {/* Zone 3: Dashboard CTA + Mobile Menu Toggle */}
+          <div className="flex items-center gap-2 shrink-0">
+            <a
+              href={QILO_SITE_CONFIG.dashboardUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full px-4 py-1.5 text-xs font-bold text-[#082F49] shadow-xs transition-transform hover:scale-[1.02] active:scale-[0.98] sm:px-5 sm:py-2 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#0B111B]"
               style={{ backgroundColor: activeFinish.hex }}
             >
-              Coba Kasir
+              Dashboard
+            </a>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-900/12 bg-white text-[#0B111B] md:hidden"
+            >
+              {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
         </div>
+
+        {/* Mobile Dropdown Menu */}
+        {mobileMenuOpen && (
+          <nav
+            aria-label="Menu navigasi mobile"
+            className="border-t border-slate-900/10 bg-[#F6F8FB] px-4 py-2.5 md:hidden"
+          >
+            <div className="flex flex-col divide-y divide-slate-900/6">
+              {navItems.map((item) => {
+                const isActive = activeSection === item.idx;
+                return (
+                  <a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setMobileMenuOpen(false);
+                      scrollToSection(item.id);
+                    }}
+                    className={`flex items-center justify-between py-2.5 text-sm transition-colors ${
+                      isActive ? 'font-bold text-[#0369A1]' : 'font-medium text-slate-700'
+                    }`}
+                  >
+                    <span>{item.navLabel}</span>
+                    <ArrowRight className="h-3.5 w-3.5 opacity-50" />
+                  </a>
+                );
+              })}
+            </div>
+          </nav>
+        )}
       </header>
 
       {/* Scrollytelling Sections Overlay */}
-      <main className="relative z-20 pointer-events-none">
+      <main className="relative z-20 pb-2 lg:pb-0 lg:pointer-events-none">
         {QILO_SECTIONS.map((section, idx) => {
           const isHero = idx === 0;
           const isFinal = idx === QILO_SECTIONS.length - 1;
@@ -304,19 +370,15 @@ export default function App() {
               ref={(el) => {
                 sectionRefs.current[idx] = el;
               }}
-              className="relative flex min-h-[100svh] flex-col justify-end lg:h-screen lg:overflow-hidden lg:justify-center"
+              className="relative flex flex-col justify-start lg:h-screen lg:overflow-hidden lg:justify-center"
             >
-              {/* Mobile contrast scrim keeping upper 3D iPhone clear and bottom copy solid */}
               <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-[66%] bg-gradient-to-t from-[#F6F8FB] via-[#F6F8FB]/96 via-65% to-transparent lg:hidden"
-              />
-
-              <div
-                className={`relative mx-auto flex w-full max-w-[1520px] flex-col px-5 pb-6 pt-[43svh] sm:px-10 sm:pb-8 sm:pt-[44svh] lg:px-16 ${
-                  isHero || isFinal
-                    ? 'lg:h-full lg:justify-between lg:pt-20 lg:pb-6'
-                    : 'lg:py-20'
+                className={`relative mx-auto flex w-full max-w-[1520px] flex-col px-4 sm:px-10 lg:px-16 ${
+                  isHero
+                    ? 'min-h-[100dvh] justify-between pt-20 pb-6 sm:pt-24 sm:pb-8 lg:min-h-0 lg:h-full lg:pt-20 lg:pb-6'
+                    : isFinal
+                    ? 'pt-3 pb-6 sm:pt-5 sm:pb-10 lg:h-full lg:justify-between lg:pt-20 lg:pb-6'
+                    : 'py-2.5 sm:py-4 lg:py-20'
                 }`}
               >
                 <div
@@ -324,27 +386,38 @@ export default function App() {
                     isRightAligned ? 'lg:items-end' : 'lg:items-start'
                   }`}
                 >
-                  <div className="pointer-events-auto w-full max-w-[540px] xl:max-w-[620px]">
+                  <div
+                    className={`lg:pointer-events-auto w-full max-w-[540px] xl:max-w-[620px] ${
+                      !isHero && !isFinal
+                        ? 'rounded-2xl border border-slate-900/10 bg-white p-5 shadow-xs sm:p-7 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none'
+                        : isFinal
+                        ? 'rounded-2xl border border-slate-900/10 bg-white p-5 shadow-xs sm:p-7 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none'
+                        : ''
+                    }`}
+                  >
                     {/* Kicker */}
                     <p
                       className="font-mono-tabular text-[11px] font-bold tracking-wider sm:text-xs xl:text-sm"
-                      style={{ color: activeFinish.textHex }}
+                      style={{
+                        color: !isHero && !isFinal ? '#0B111B' : activeFinish.textHex,
+                      }}
                     >
                       {section.kicker}
                     </p>
 
                     {/* Display Headline */}
                     {isHero ? (
-                      <h1 className="mt-2 font-display text-[clamp(2.4rem,9.5vw,3.5rem)] font-extrabold italic leading-[0.92] tracking-tight text-[#0B111B] [text-wrap:balance] lg:mt-2.5 lg:text-[clamp(3.1rem,5.6vw,6rem)]">
+                      <h1 className="mt-2 font-display text-[clamp(2.2rem,9vw,3.4rem)] font-extrabold italic leading-[1.0] tracking-tight text-[#0B111B] [text-wrap:balance] lg:mt-2.5 lg:text-[clamp(3.1rem,5.6vw,6rem)] lg:leading-[0.92]">
                         {section.headline}
                       </h1>
                     ) : (
                       <h2
-                        className={`mt-2 font-display font-extrabold italic leading-[0.94] tracking-tight text-[#0B111B] [text-wrap:balance] lg:mt-2.5 ${
+                        className={`mt-2 font-display font-extrabold italic leading-[1.02] tracking-tight [text-wrap:balance] lg:mt-2.5 lg:leading-[0.94] ${
                           isFinal
-                            ? 'text-[clamp(2rem,8vw,2.75rem)] lg:text-[clamp(2.5rem,4.3vw,4.5rem)]'
-                            : 'text-[clamp(2.25rem,8.8vw,3.2rem)] lg:text-[clamp(2.85rem,5.2vw,5.4rem)]'
+                            ? 'text-[#0B111B] text-[clamp(1.95rem,7.8vw,2.75rem)] lg:text-[clamp(2.5rem,4.3vw,4.5rem)]'
+                            : 'text-[clamp(2rem,8vw,3.1rem)] lg:text-[clamp(2.85rem,5.2vw,5.4rem)]'
                         }`}
+                        style={!isFinal ? { color: activeFinish.textHex } : undefined}
                       >
                         {section.headline}
                       </h2>
@@ -361,16 +434,18 @@ export default function App() {
 
                     {/* Hero Action Buttons */}
                     {isHero && (
-                      <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-8 sm:gap-3.5">
-                        <button
-                          type="button"
-                          onClick={() => openDrawer('pos')}
-                          className="inline-flex items-center gap-2 rounded-full px-5 py-3 text-xs font-bold text-[#041E14] shadow-sm transition-transform hover:scale-[1.02] active:scale-[0.98] sm:px-6 sm:py-3.5 sm:text-sm whitespace-nowrap"
+                      <div className="mt-5 flex flex-wrap items-center gap-2.5 sm:mt-8 sm:gap-3.5">
+                        <a
+                          href={QILO_SITE_CONFIG.downloadApkUrl}
+                          download="QiloPOS.apk"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 rounded-full px-5 py-3 text-xs font-bold text-[#082F49] shadow-sm transition-transform hover:scale-[1.02] active:scale-[0.98] sm:px-6 sm:py-3.5 sm:text-sm whitespace-nowrap"
                           style={{ backgroundColor: activeFinish.hex }}
                         >
-                          <span>Coba Demo Kasir</span>
-                          <ArrowRight className="h-4 w-4" />
-                        </button>
+                          <Download className="h-4 w-4" />
+                          <span>Unduh Qilo Gratis</span>
+                        </a>
                         <button
                           type="button"
                           onClick={() => scrollToSection(QILO_SECTIONS[1].id)}
@@ -381,95 +456,48 @@ export default function App() {
                       </div>
                     )}
 
-                    {/* Final Section Configurator: Finish Swatches + Plan Toggle */}
+                    {/* Final Section Download CTA */}
                     {isFinal && (
-                      <div className="mt-4 space-y-3.5 sm:mt-5 sm:space-y-4">
-                        {/* Software Theme Swatches */}
-                        <div>
-                          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-600">
-                            <span>Pilih tema aksen Qilo POS</span>
-                            <span aria-hidden="true">·</span>
-                            <span className="font-semibold text-[#0B111B]">
-                              {activeFinish.tagline}
-                            </span>
-                          </div>
-                          <div className="mt-2.5 flex flex-wrap items-center gap-2 sm:mt-3 sm:gap-2.5">
-                            {FINISH_OPTIONS.map((opt) => {
-                              const active = opt.id === selectedFinishId;
-                              return (
-                                <button
-                                  key={opt.id}
-                                  type="button"
-                                  onClick={() => setSelectedFinishId(opt.id)}
-                                  className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors sm:gap-2.5 sm:px-4 sm:py-2 whitespace-nowrap ${
-                                    active
-                                      ? 'border-slate-900 bg-[#0B111B] text-white'
-                                      : 'border-slate-900/12 bg-white text-slate-700 hover:border-slate-900/30'
-                                  }`}
-                                >
-                                  <span className={`h-3 w-3 rounded-full ${opt.swatchClass}`} />
-                                  <span>{opt.label}</span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
+                      <div className="mt-5 sm:mt-7 lg:mt-8">
+                        <a
+                          href={QILO_SITE_CONFIG.downloadApkUrl}
+                          download="QiloPOS.apk"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold text-[#082F49] shadow-sm transition-transform hover:scale-[1.02] active:scale-[0.98] sm:w-auto sm:px-7 whitespace-nowrap"
+                          style={{ backgroundColor: activeFinish.hex }}
+                        >
+                          <span>Unduh Qilo Gratis</span>
+                          <ArrowRight className="h-4 w-4" />
+                        </a>
 
-                        {/* Plan Switcher — stacks cleanly on mobile, inline on sm+ */}
-                        <div className="grid w-full grid-cols-2 gap-1 rounded-xl border border-slate-900/10 bg-white p-1 shadow-xs sm:inline-flex sm:w-auto sm:rounded-lg">
-                          {PRICING_TIERS.map((tier) => {
-                            const active = tier.id === selectedPlanId;
-                            return (
-                              <button
-                                key={tier.id}
-                                type="button"
-                                onClick={() => setSelectedPlanId(tier.id)}
-                                className={`flex flex-col items-start rounded-lg px-3 py-2 text-left text-xs font-semibold transition-colors sm:flex-row sm:items-center sm:gap-1.5 sm:rounded-md sm:px-3.5 sm:whitespace-nowrap ${
-                                  active
-                                    ? 'bg-[#0B111B] text-white'
-                                    : 'text-slate-600 hover:text-[#0B111B]'
-                                }`}
+                        {/* Mobile-only compact 3-column stats right inside final card */}
+                        <div className="mt-6 grid grid-cols-3 gap-2 border-t border-slate-900/10 pt-4 lg:hidden">
+                          {section.stats.map((stat, sIdx) => (
+                            <div key={stat.label}>
+                              <div
+                                className="font-display text-xl font-extrabold italic leading-none tracking-tight tabular-nums sm:text-3xl"
+                                style={{
+                                  color: sIdx === 0 ? activeFinish.textHex : '#0B111B',
+                                }}
                               >
-                                <span className="leading-tight">{tier.name}</span>
-                                <span className="hidden sm:inline" aria-hidden="true">
-                                  ·
-                                </span>
-                                <span
-                                  className={`font-mono-tabular text-[11px] sm:text-xs ${
-                                    active ? 'text-slate-200' : 'text-slate-500'
-                                  }`}
-                                >
-                                  {tier.monthlyPrice}
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
-
-                        <p className="text-xs leading-relaxed text-slate-600">
-                          {activePlan.summary}
-                        </p>
-
-                        <div>
-                          <button
-                            type="button"
-                            onClick={() => openDrawer('order')}
-                            className="inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-[#041E14] shadow-sm transition-transform hover:scale-[1.02] active:scale-[0.98] sm:w-auto sm:px-7 sm:py-3.5 whitespace-nowrap"
-                            style={{ backgroundColor: activeFinish.hex }}
-                          >
-                            <span>Aktifkan {activePlan.name}</span>
-                            <ArrowRight className="h-4 w-4" />
-                          </button>
+                                {stat.value}
+                              </div>
+                              <div className="mt-1 font-mono-tabular text-[9px] font-semibold leading-tight tracking-wider text-slate-500 sm:text-[11px]">
+                                {stat.label}
+                              </div>
+                            </div>
+                          ))}
                         </div>
                       </div>
                     )}
 
                     {/* Section Metrics Strip (non-hero, non-final) */}
                     {!isHero && !isFinal && (
-                      <div className="mt-5 flex flex-wrap items-start gap-6 border-t border-slate-900/10 pt-4 sm:mt-9 sm:gap-10 sm:pt-6">
+                      <div className="mt-5 grid grid-cols-2 gap-4 border-t border-slate-900/10 pt-4 sm:mt-8 sm:flex sm:flex-wrap sm:items-start sm:gap-10 sm:pt-6">
                         {section.stats.map((stat) => (
                           <div key={stat.label}>
-                            <div className="font-display text-[28px] font-extrabold italic tracking-tight text-[#0B111B] tabular-nums sm:text-4xl lg:text-5xl">
+                            <div className="font-display text-2xl font-extrabold italic tracking-tight text-[#0B111B] tabular-nums sm:text-4xl lg:text-5xl">
                               {stat.value}
                             </div>
                             <div className="mt-1 font-mono-tabular text-[10px] font-semibold tracking-wider text-slate-500 sm:text-[11px]">
@@ -484,8 +512,8 @@ export default function App() {
 
                 {/* Hero Bottom Telemetry & Scroll Prompt */}
                 {isHero && (
-                  <div className="pointer-events-auto mt-5 flex flex-col justify-between gap-4 border-t border-slate-900/10 pt-4 sm:mt-8 sm:flex-row sm:items-end sm:gap-6 sm:pt-5 lg:mt-6">
-                    <div className="grid grid-cols-2 gap-x-5 gap-y-3 sm:flex sm:flex-wrap sm:gap-10">
+                  <div className="lg:pointer-events-auto mt-6 flex flex-col justify-between gap-4 border-t border-slate-900/10 pt-4 sm:mt-8 sm:flex-row sm:items-end sm:gap-6 sm:pt-5 lg:mt-6">
+                    <div className="grid grid-cols-2 gap-x-5 gap-y-3.5 sm:flex sm:flex-wrap sm:gap-10">
                       {section.stats.map((stat, sIdx) => (
                         <div key={stat.label}>
                           <div
@@ -508,7 +536,7 @@ export default function App() {
 
                     <button
                       type="button"
-                      onClick={() => scrollToSection(QILO_SECTIONS[1].id)}
+                      onClick={scrollToMobilePreview}
                       className="inline-flex items-center gap-2 self-start font-mono-tabular text-xs font-semibold text-slate-600 transition-colors hover:text-[#0B111B] sm:self-auto"
                     >
                       <span>Gulir ke bawah</span>
@@ -517,70 +545,65 @@ export default function App() {
                   </div>
                 )}
 
-                {/* Final Section Footer Strip */}
+                {/* Final Section Bottom Stats (Desktop) & Footer Strip */}
                 {isFinal && (
-                  <footer className="pointer-events-auto mt-6 flex flex-col justify-between gap-5 border-t border-slate-900/10 pt-4 sm:mt-8 sm:flex-row sm:items-end sm:gap-6 sm:pt-5 lg:mt-6">
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-500 sm:gap-x-4">
-                      <span>© 2026 Qilo Kasir</span>
-                      <span aria-hidden="true">·</span>
-                      <a
-                        href={QILO_SITE_CONFIG.webUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-medium text-slate-700 transition-colors hover:text-[#0B111B]"
-                      >
-                        {QILO_SITE_CONFIG.domain}
-                      </a>
-                      <span aria-hidden="true">·</span>
-                      <a
-                        href={QILO_SITE_CONFIG.backofficeUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-medium text-slate-700 transition-colors hover:text-[#0B111B]"
-                      >
-                        <span>Web Backoffice</span>
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                      <span aria-hidden="true">·</span>
-                      <button
-                        type="button"
-                        onClick={() => openDrawer('pos')}
-                        className="transition-colors hover:text-[#0B111B]"
-                      >
-                        Demo Interaktif
-                      </button>
-                      <span aria-hidden="true">·</span>
-                      <button
-                        type="button"
-                        onClick={() => openDrawer('order')}
-                        className="transition-colors hover:text-[#0B111B]"
-                      >
-                        Hubungi Sales
-                      </button>
-                    </div>
-
-                    <div className="grid w-full grid-cols-3 gap-3 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-8">
+                  <div className="lg:pointer-events-auto mt-6 sm:mt-8 lg:mt-6">
+                    <div className="hidden lg:flex max-w-[540px] flex-wrap items-start gap-10 pb-5 xl:max-w-[620px]">
                       {section.stats.map((stat, sIdx) => (
                         <div key={stat.label}>
                           <div
-                            className="font-display text-2xl font-extrabold italic tracking-tight tabular-nums sm:text-3xl"
+                            className="font-display text-4xl font-extrabold italic tracking-tight tabular-nums"
                             style={{
                               color: sIdx === 0 ? activeFinish.textHex : '#0B111B',
                             }}
                           >
-                            {sIdx === 0
-                              ? activePlan.monthlyPrice.replace('.000', 'K').toUpperCase()
-                              : stat.value}
+                            {stat.value}
                           </div>
-                          <div className="mt-0.5 font-mono-tabular text-[10px] font-semibold tracking-wider text-slate-500 sm:text-[11px]">
-                            {sIdx === 0 ? activePlan.name.toUpperCase() : stat.label}
+                          <div className="mt-0.5 font-mono-tabular text-[11px] font-semibold tracking-wider text-slate-500">
+                            {stat.label}
                           </div>
                         </div>
                       ))}
                     </div>
-                  </footer>
+
+                    <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-900/10 pt-4 sm:pt-5">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-500 sm:gap-x-4">
+                        <span>© 2026 Qilo Kasir</span>
+                        <span aria-hidden="true">·</span>
+                        <a
+                          href={QILO_SITE_CONFIG.dashboardUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-medium text-slate-700 transition-colors hover:text-[#0B111B]"
+                        >
+                          <span>Dashboard</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                        <span aria-hidden="true">·</span>
+                        <a
+                          href={`mailto:${QILO_SITE_CONFIG.supportEmail}`}
+                          className="font-medium text-slate-700 transition-colors hover:text-[#0B111B]"
+                        >
+                          Hubungi kami
+                        </a>
+                      </div>
+                    </footer>
+                  </div>
                 )}
               </div>
+
+              {/* Single Interactive Galaxy S26 Ultra Live Screen Showcase below mobile Hero fold */}
+              {isHero && (
+                <div
+                  id="mobile-preview"
+                  className="mx-auto w-full max-w-[1520px] px-4 pt-3 pb-3 sm:px-10 sm:pt-4 sm:pb-4 lg:hidden"
+                >
+                  <QiloMobilePhonePreview
+                    activeFinish={activeFinish}
+                    reducedMotion={reducedMotion}
+                  />
+                </div>
+              )}
             </section>
           );
         })}
@@ -589,7 +612,7 @@ export default function App() {
       {/* Interactive POS Demo & Activation Drawer */}
       <QiloDemoDrawer
         open={drawerOpen}
-        initialTab={drawerTab}
+        initialTab="pos"
         selectedFinish={selectedFinishId}
         onSelectFinish={setSelectedFinishId}
         selectedPlanId={selectedPlanId}

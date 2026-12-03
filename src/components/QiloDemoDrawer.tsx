@@ -172,7 +172,7 @@ export default function QiloDemoDrawer({
               type="button"
               onClick={() => setTab('pos')}
               className={`flex items-center justify-center gap-2 rounded-md px-3 py-2 text-xs font-bold transition-colors whitespace-nowrap ${
-                tab === 'pos' ? 'text-[#041E14] shadow-xs' : 'text-slate-600 hover:text-[#0B111B]'
+                tab === 'pos' ? 'text-[#082F49] shadow-xs' : 'text-slate-600 hover:text-[#0B111B]'
               }`}
               style={tab === 'pos' ? { backgroundColor: activeFinishObj.hex } : undefined}
             >
@@ -183,7 +183,7 @@ export default function QiloDemoDrawer({
               type="button"
               onClick={() => setTab('order')}
               className={`flex items-center justify-center gap-2 rounded-md px-3 py-2 text-xs font-bold transition-colors whitespace-nowrap ${
-                tab === 'order' ? 'text-[#041E14] shadow-xs' : 'text-slate-600 hover:text-[#0B111B]'
+                tab === 'order' ? 'text-[#082F49] shadow-xs' : 'text-slate-600 hover:text-[#0B111B]'
               }`}
               style={tab === 'order' ? { backgroundColor: activeFinishObj.hex } : undefined}
             >
@@ -335,7 +335,7 @@ export default function QiloDemoDrawer({
                   type="button"
                   disabled={cart.length === 0}
                   onClick={handleCheckout}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-bold text-[#041E14] shadow-sm transition-transform active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-bold text-[#082F49] shadow-sm transition-transform active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
                   style={{ backgroundColor: activeFinishObj.hex }}
                 >
                   <Printer className="h-4 w-4" />
@@ -346,7 +346,7 @@ export default function QiloDemoDrawer({
               {/* Instant Simulated Receipt Confirmation */}
               {receiptPaid && (
                 <div
-                  className="rounded-xl border bg-emerald-50/70 p-4"
+                  className="rounded-xl border bg-sky-50/70 p-4"
                   style={{ borderColor: `${activeFinishObj.textHex}55` }}
                 >
                   <div className="flex items-center justify-between">
@@ -444,7 +444,7 @@ export default function QiloDemoDrawer({
 
               {submittedOrder ? (
                 <div
-                  className="rounded-xl border bg-emerald-50/70 p-5"
+                  className="rounded-xl border bg-sky-50/70 p-5"
                   style={{ borderColor: `${activeFinishObj.textHex}66` }}
                 >
                   <div
@@ -465,7 +465,7 @@ export default function QiloDemoDrawer({
                       href={QILO_SITE_CONFIG.backofficeUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-[#041E14] shadow-xs transition-transform hover:scale-[1.02] whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-[#082F49] shadow-xs transition-transform hover:scale-[1.02] whitespace-nowrap"
                       style={{ backgroundColor: activeFinishObj.hex }}
                     >
                       <span>Buka Web Backoffice</span>
@@ -501,7 +501,7 @@ export default function QiloDemoDrawer({
                       value={businessName}
                       onChange={(e) => setBusinessName(e.target.value)}
                       placeholder="Contoh: Kopi Senja Menteng"
-                      className="mt-1.5 w-full rounded-lg border border-slate-900/15 bg-[#F6F8FB] px-3.5 py-2.5 text-sm text-[#0B111B] placeholder:text-slate-400 focus:border-[#047857] focus:bg-white focus:outline-none"
+                      className="mt-1.5 w-full rounded-lg border border-slate-900/15 bg-[#F6F8FB] px-3.5 py-2.5 text-sm text-[#0B111B] placeholder:text-slate-400 focus:border-[#0369A1] focus:bg-white focus:outline-none"
                     />
                   </div>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -518,7 +518,7 @@ export default function QiloDemoDrawer({
                         value={ownerName}
                         onChange={(e) => setOwnerName(e.target.value)}
                         placeholder="Nama lengkap"
-                        className="mt-1.5 w-full rounded-lg border border-slate-900/15 bg-[#F6F8FB] px-3.5 py-2.5 text-sm text-[#0B111B] placeholder:text-slate-400 focus:border-[#047857] focus:bg-white focus:outline-none"
+                        className="mt-1.5 w-full rounded-lg border border-slate-900/15 bg-[#F6F8FB] px-3.5 py-2.5 text-sm text-[#0B111B] placeholder:text-slate-400 focus:border-[#0369A1] focus:bg-white focus:outline-none"
                       />
                     </div>
                     <div>
@@ -534,7 +534,7 @@ export default function QiloDemoDrawer({
                         value={whatsapp}
                         onChange={(e) => setWhatsapp(e.target.value)}
                         placeholder="0812xxxxxxxx"
-                        className="mt-1.5 w-full rounded-lg border border-slate-900/15 bg-[#F6F8FB] px-3.5 py-2.5 text-sm text-[#0B111B] placeholder:text-slate-400 focus:border-[#047857] focus:bg-white focus:outline-none"
+                        className="mt-1.5 w-full rounded-lg border border-slate-900/15 bg-[#F6F8FB] px-3.5 py-2.5 text-sm text-[#0B111B] placeholder:text-slate-400 focus:border-[#0369A1] focus:bg-white focus:outline-none"
                       />
                     </div>
                   </div>
@@ -547,7 +547,7 @@ export default function QiloDemoDrawer({
 
                   <button
                     type="submit"
-                    className="w-full rounded-full px-6 py-3.5 text-sm font-bold text-[#041E14] shadow-sm transition-transform hover:brightness-105 active:scale-[0.99]"
+                    className="w-full rounded-full px-6 py-3.5 text-sm font-bold text-[#082F49] shadow-sm transition-transform hover:brightness-105 active:scale-[0.99]"
                     style={{ backgroundColor: activeFinishObj.hex }}
                   >
                     Mulai Coba Gratis 14 Hari

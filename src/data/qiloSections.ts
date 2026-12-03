@@ -65,7 +65,7 @@ export const QILO_SECTIONS: QiloSectionData[] = [
     kicker: 'APLIKASI KASIR QILO POS',
     headline: 'BISNIS NAIK LEVEL MULAI DI SINI.',
     description:
-      'Aplikasi kasir Android 100% Offline-First untuk kedai kopi dan F&B. Transaksi cepat tanpa sinyal, potong stok resep otomatis, dan pantau laba bersih lewat Web Dashboard.',
+      'Aplikasi kasir Android gratis khusus untuk bisnis F&B. Catat transaksi cepat tanpa sinyal, sinkronisasi cloud, potong stok resep otomatis, dan pantau laba bersih lewat Web Dashboard.',
     alignment: 'left',
     stats: [
       { value: '100%', label: 'MODE OFFLINE' },
@@ -75,7 +75,7 @@ export const QILO_SECTIONS: QiloSectionData[] = [
     ],
     pose: {
       x: 1,
-      y: 0.04,
+      y: -0.36,
       rotX: -0.12,
       rotY: -0.44,
       rotZ: 0.14,
@@ -96,7 +96,7 @@ export const QILO_SECTIONS: QiloSectionData[] = [
     ],
     pose: {
       x: 1,
-      y: -0.02,
+      y: -0.54,
       rotX: -0.05,
       rotY: -0.18,
       rotZ: 0.02,
@@ -117,7 +117,7 @@ export const QILO_SECTIONS: QiloSectionData[] = [
     ],
     pose: {
       x: -1,
-      y: 0.04,
+      y: -0.56,
       rotX: 0.04,
       rotY: 0.72,
       rotZ: -0.04,
@@ -138,7 +138,7 @@ export const QILO_SECTIONS: QiloSectionData[] = [
     ],
     pose: {
       x: 1,
-      y: -0.04,
+      y: -0.5,
       rotX: 0.16,
       rotY: -0.44,
       rotZ: -0.05,
@@ -159,7 +159,7 @@ export const QILO_SECTIONS: QiloSectionData[] = [
     ],
     pose: {
       x: -1,
-      y: -0.02,
+      y: -0.5,
       rotX: -0.06,
       rotY: 0.28,
       rotZ: 0.04,
@@ -169,23 +169,23 @@ export const QILO_SECTIONS: QiloSectionData[] = [
   {
     id: 'harga',
     navLabel: 'Harga',
-    kicker: 'PAKET SOFTWARE QILO POS',
-    headline: 'SIAP SEBELUM ANTRIAN.',
+    kicker: 'AKSES AWAL',
+    headline: 'MULAI GRATIS SEKARANG.',
     description:
-      'Pilih tema antarmuka dan paket langganan software Qilo sesuai kebutuhan outlet Anda. Aktif dalam lima menit dengan uji coba gratis.',
+      'Nikmati seluruh fitur sekarang tanpa biaya: kasir 100% offline, potong stok gramasi otomatis, Waste Log, kas kecil, hingga laporan laba bersih di Web Dashboard.',
     alignment: 'left',
     stats: [
-      { value: 'RP 99K', label: 'QILO STARTER' },
+      { value: 'RP 0K', label: 'QILO PRO BACKOFFICE' },
       { value: '0%', label: 'KOMISI PENJUALAN' },
-      { value: '14 HARI', label: 'COBA GRATIS' },
+      { value: 'GRATIS', label: 'Unduh' },
     ],
     pose: {
       x: 1,
-      y: 0.26,
-      rotX: -0.1,
-      rotY: -0.44,
-      rotZ: 0.09,
-      scale: 0.96,
+      y: -1.18,
+      rotX: -0.08,
+      rotY: -0.36,
+      rotZ: 0.06,
+      scale: 1.4,
     },
   },
 ];

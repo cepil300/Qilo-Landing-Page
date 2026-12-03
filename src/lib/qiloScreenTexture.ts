@@ -293,34 +293,34 @@ export function drawQiloScreen(
     ctx.font = '500 20px "Plus Jakarta Sans", sans-serif';
     ctx.fillText('Biji Kopi Arabika: 4.2 kg tersisa', 56, 835);
   } else {
-    // SECTION 5: Qilo Web Backoffice Ready Screen
+    // SECTION 5: Qilo Akses Gratis & Dashboard Screen
     ctx.fillStyle = accentHex;
     ctx.font = '700 20px "JetBrains Mono", monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('qilopos.web.id', w / 2, 220);
+    ctx.fillText('AKSES PENUH • TANPA BIAYA', w / 2, 195);
 
     ctx.fillStyle = '#F8FAFC';
-    ctx.font = '800 144px "Barlow Condensed", sans-serif';
-    ctx.fillText('QILO', w / 2, 420);
+    ctx.font = '800 138px "Barlow Condensed", sans-serif';
+    ctx.fillText('QILO', w / 2, 365);
 
     ctx.fillStyle = accentHex;
-    roundRect(ctx, w / 2 - 110, 470, 220, 7, 3.5);
+    roundRect(ctx, w / 2 - 110, 405, 220, 7, 3.5);
     ctx.fill();
 
     ctx.fillStyle = '#CBD5E1';
-    ctx.font = '700 28px "JetBrains Mono", monospace';
-    ctx.fillText('OFFLINE-FIRST · CLOUD SYNC', w / 2, 550);
+    ctx.font = '700 26px "JetBrains Mono", monospace';
+    ctx.fillText('OFFLINE-FIRST · CLOUD SYNC', w / 2, 475);
 
     ctx.fillStyle = '#12161C';
-    roundRect(ctx, 44, 680, w - 88, 145, 26);
+    roundRect(ctx, 44, 540, w - 88, 125, 24);
     ctx.fill();
     ctx.strokeStyle = accentHex;
     ctx.lineWidth = 2;
     ctx.stroke();
 
     ctx.fillStyle = accentHex;
-    ctx.font = '700 28px "JetBrains Mono", monospace';
-    ctx.fillText('AKTIF DALAM 5 MENIT', w / 2, 762);
+    ctx.font = '700 26px "JetBrains Mono", monospace';
+    ctx.fillText('GRATIS · AKTIF 5 MENIT', w / 2, 612);
   }
 
   // Home Indicator Bar at bottom center
