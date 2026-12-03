@@ -260,7 +260,7 @@ export default function App() {
             className="flex items-center shrink-0"
           >
             <img
-              src="/assets/aistudio/image_fbdcec10.png"
+              src={`${import.meta.env.BASE_URL}assets/aistudio/image_fbdcec10.png`}
               alt="Qilo Kasir & POS"
               className="h-7 w-auto object-contain mix-blend-multiply sm:h-9"
             />
