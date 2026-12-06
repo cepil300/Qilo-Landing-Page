@@ -22,7 +22,7 @@ export default function QiloMobilePhonePreview({
   const [previewIdx, setPreviewIdx] = useState<number>(0);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-slate-900/10 bg-white/85 px-4 pb-4 pt-4 shadow-xs md:px-3.5 md:pb-3.5 md:pt-3.5 lg:hidden">
+    <div className="relative overflow-hidden rounded-2xl border border-slate-900/10 bg-white/85 px-4 pb-4 pt-4 shadow-xs md:px-3.5 md:pb-3.5 md:pt-3.5 tweb:hidden lg:hidden">
       {/* Interactive Screen Switcher */}
       <div
         role="tablist"

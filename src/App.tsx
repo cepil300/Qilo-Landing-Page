@@ -14,6 +14,7 @@ import {
   FinishId,
   QILO_SECTIONS,
 } from './data/qiloSections';
+import { isWebDesktopViewport } from './lib/viewport';
 
 export default function App() {
   const [activeSection, setActiveSection] = useState(0);
@@ -23,11 +24,14 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [isDesktop, setIsDesktop] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+    typeof window !== 'undefined'
+      ? isWebDesktopViewport(window.innerWidth, window.innerHeight)
+      : true
   );
   const [isTablet, setIsTablet] = useState(() =>
     typeof window !== 'undefined'
-      ? window.innerWidth >= 768 && window.innerWidth < 1024
+      ? !isWebDesktopViewport(window.innerWidth, window.innerHeight) &&
+        window.innerWidth >= 768
       : false
   );
 
@@ -53,7 +57,10 @@ export default function App() {
     }
 
     const startY = window.scrollY;
-    const isDesktopViewport = window.innerWidth >= 1024;
+    const isDesktopViewport = isWebDesktopViewport(
+      window.innerWidth,
+      window.innerHeight
+    );
     const headerOffset = isDesktopViewport ? 0 : 68;
     const targetY =
       clampedIdx === 0 ? 0 : Math.max(0, target.offsetTop - headerOffset);
@@ -99,19 +106,22 @@ export default function App() {
     const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
     mq.addEventListener('change', onChange);
 
-    const desktopMq = window.matchMedia('(min-width: 1024px)');
-    const tabletMq = window.matchMedia('(min-width: 768px) and (max-width: 1023px)');
-    setIsDesktop(desktopMq.matches);
-    setIsTablet(tabletMq.matches);
-    const onDesktopChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
-    const onTabletChange = (e: MediaQueryListEvent) => setIsTablet(e.matches);
-    desktopMq.addEventListener('change', onDesktopChange);
-    tabletMq.addEventListener('change', onTabletChange);
+    const syncViewportMode = () => {
+      const desktopMode = isWebDesktopViewport(
+        window.innerWidth,
+        window.innerHeight
+      );
+      setIsDesktop(desktopMode);
+      setIsTablet(!desktopMode && window.innerWidth >= 768);
+    };
+    syncViewportMode();
+    window.addEventListener('resize', syncViewportMode);
+    window.addEventListener('orientationchange', syncViewportMode);
 
     return () => {
       mq.removeEventListener('change', onChange);
-      desktopMq.removeEventListener('change', onDesktopChange);
-      tabletMq.removeEventListener('change', onTabletChange);
+      window.removeEventListener('resize', syncViewportMode);
+      window.removeEventListener('orientationchange', syncViewportMode);
       if (scrollAnimFrameRef.current) {
         cancelAnimationFrame(scrollAnimFrameRef.current);
       }
@@ -155,7 +165,7 @@ export default function App() {
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
       if (drawerOpenRef.current) return;
-      if (window.innerWidth < 1024) return;
+      if (!isWebDesktopViewport(window.innerWidth, window.innerHeight)) return;
       if (Math.abs(e.deltaY) < 6) return;
 
       const current = activeSectionRef.current;
@@ -236,10 +246,10 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-[#F6F8FB] bg-studio-grid text-[#0B111B]">
-      {/* Dynamic Studio Stage Glow tracking the active 3D Galaxy S26 Ultra side (Desktop) */}
+      {/* Dynamic Studio Stage Glow tracking the active 3D Galaxy S26 Ultra side (Desktop & Landscape Tablet) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 hidden transition-transform duration-700 ease-out lg:block"
+        className="pointer-events-none fixed inset-0 z-0 hidden transition-transform duration-700 ease-out tweb:block lg:block"
         style={{
           background: `radial-gradient(640px circle at ${
             QILO_SECTIONS[activeSection]?.alignment === 'right' ? '28%' : '72%'
@@ -247,7 +257,7 @@ export default function App() {
         }}
       />
 
-      {/* Persistent Fixed 3D Hardware Stage (Desktop >= 1024px) */}
+      {/* Persistent Fixed 3D Hardware Stage (Desktop >= 1024px or Tablet Landscape) */}
       {isDesktop && (
         <QiloTerminalCanvas
           activeSection={activeSection}
@@ -258,7 +268,7 @@ export default function App() {
 
       {/* Top Navigation Bar — Clean 1-Row Mobile, Tablet & Desktop Header */}
       <header className="fixed inset-x-0 top-0 z-30 border-b border-slate-900/10 bg-[#F6F8FB]/94 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1520px] items-center justify-between gap-3 px-4 py-3 sm:px-6 md:gap-4 md:px-8 lg:gap-8 lg:px-16 lg:py-4">
+        <div className="mx-auto flex max-w-[1520px] items-center justify-between gap-3 px-4 py-3 sm:px-6 md:gap-4 md:px-8 tweb:px-10 lg:gap-8 lg:px-16 lg:py-4">
           {/* Zone 1: Brand logo */}
           <a
             href="#hero"
@@ -366,7 +376,7 @@ export default function App() {
       </header>
 
       {/* Scrollytelling Sections Overlay */}
-      <main className="relative z-20 pb-2 lg:pb-0 lg:pointer-events-none">
+      <main className="relative z-20 pb-2 tweb:pb-0 tweb:pointer-events-none lg:pb-0 lg:pointer-events-none">
         {QILO_SECTIONS.map((section, idx) => {
           const isHero = idx === 0;
           const isFinal = idx === QILO_SECTIONS.length - 1;
@@ -380,31 +390,31 @@ export default function App() {
               ref={(el) => {
                 sectionRefs.current[idx] = el;
               }}
-              className="relative flex flex-col justify-start lg:h-screen lg:overflow-hidden lg:justify-center"
+              className="relative flex flex-col justify-start tweb:h-screen tweb:overflow-hidden tweb:justify-center lg:h-screen lg:overflow-hidden lg:justify-center"
             >
               <div
-                className={`relative mx-auto flex w-full max-w-[1520px] flex-col px-4 sm:px-6 md:px-8 lg:px-16 ${
+                className={`relative mx-auto flex w-full max-w-[1520px] flex-col px-4 sm:px-6 md:px-8 tweb:px-10 lg:px-16 ${
                   isHero
-                    ? 'min-h-[100dvh] justify-between pt-20 pb-6 sm:pt-24 sm:pb-8 md:min-h-0 md:pt-24 md:pb-6 lg:h-full lg:pt-20 lg:pb-6'
+                    ? 'min-h-[100dvh] justify-between pt-20 pb-6 sm:pt-24 sm:pb-8 md:min-h-0 md:pt-24 md:pb-6 tweb:h-full tweb:pt-18 tweb:pb-5 lg:h-full lg:pt-20 lg:pb-6'
                     : isFinal
-                    ? 'pt-3 pb-6 sm:pt-5 sm:pb-10 md:pt-4 md:pb-8 lg:h-full lg:justify-between lg:pt-20 lg:pb-6'
-                    : 'py-2.5 sm:py-3.5 md:py-3.5 lg:py-20'
+                    ? 'pt-3 pb-6 sm:pt-5 sm:pb-10 md:pt-4 md:pb-8 tweb:h-full tweb:justify-between tweb:pt-18 tweb:pb-5 lg:h-full lg:justify-between lg:pt-20 lg:pb-6'
+                    : 'py-2.5 sm:py-3.5 md:py-3.5 tweb:py-16 lg:py-20'
                 }`}
               >
                 <div
                   className={
                     isHero
-                      ? 'flex flex-col md:grid md:grid-cols-[minmax(0,1.15fr)_minmax(240px,0.85fr)] md:items-center md:gap-8 lg:flex lg:flex-col lg:items-start lg:gap-0'
-                      : `flex flex-col ${isRightAligned ? 'lg:items-end' : 'lg:items-start'}`
+                      ? 'flex flex-col md:grid md:grid-cols-[minmax(0,1.15fr)_minmax(240px,0.85fr)] md:items-center md:gap-8 tweb:flex tweb:flex-col tweb:items-start tweb:gap-0 lg:flex lg:flex-col lg:items-start lg:gap-0'
+                      : `flex flex-col ${isRightAligned ? 'tweb:items-end lg:items-end' : 'tweb:items-start lg:items-start'}`
                   }
                 >
                   <div
-                    className={`lg:pointer-events-auto w-full ${
+                    className={`tweb:pointer-events-auto lg:pointer-events-auto w-full ${
                       isHero
-                        ? 'max-w-[540px] md:max-w-none lg:max-w-[440px] xl:max-w-[540px] 2xl:max-w-[620px]'
+                        ? 'max-w-[540px] md:max-w-none tweb:max-w-[380px] lg:max-w-[440px] xl:max-w-[540px] 2xl:max-w-[620px]'
                         : !isFinal
-                        ? 'max-w-[540px] md:max-w-none lg:max-w-[440px] xl:max-w-[540px] 2xl:max-w-[620px] rounded-2xl border border-slate-900/10 bg-white p-5 shadow-xs sm:p-7 md:grid md:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)] md:items-center md:gap-8 lg:block lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none'
-                        : 'max-w-[540px] md:max-w-none lg:max-w-[440px] xl:max-w-[540px] 2xl:max-w-[620px] rounded-2xl border border-slate-900/10 bg-white p-5 shadow-xs sm:p-7 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none'
+                        ? 'max-w-[540px] md:max-w-none tweb:max-w-[380px] lg:max-w-[440px] xl:max-w-[540px] 2xl:max-w-[620px] rounded-2xl border border-slate-900/10 bg-white p-5 shadow-xs sm:p-7 md:grid md:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)] md:items-center md:gap-8 tweb:block tweb:rounded-none tweb:border-0 tweb:bg-transparent tweb:p-0 tweb:shadow-none lg:block lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none'
+                        : 'max-w-[540px] md:max-w-none tweb:max-w-[380px] lg:max-w-[440px] xl:max-w-[540px] 2xl:max-w-[620px] rounded-2xl border border-slate-900/10 bg-white p-5 shadow-xs sm:p-7 tweb:rounded-none tweb:border-0 tweb:bg-transparent tweb:p-0 tweb:shadow-none lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none'
                     }`}
                   >
                     <div className={!isHero && !isFinal ? 'min-w-0' : ''}>
@@ -420,15 +430,15 @@ export default function App() {
 
                       {/* Display Headline */}
                       {isHero ? (
-                        <h1 className="mt-2 font-display text-[clamp(2.2rem,9vw,3.4rem)] font-extrabold italic leading-[1.0] tracking-tight text-[#0B111B] [text-wrap:balance] md:text-[clamp(2.6rem,4.8vw,3.5rem)] lg:mt-2.5 lg:text-[clamp(2.8rem,4.6vw,5.6rem)] lg:leading-[0.92]">
+                        <h1 className="mt-2 font-display text-[clamp(2.2rem,9vw,3.4rem)] font-extrabold italic leading-[1.0] tracking-tight text-[#0B111B] [text-wrap:balance] md:text-[clamp(2.6rem,4.8vw,3.5rem)] tweb:mt-2 tweb:text-[clamp(2.2rem,4.2vw,3.1rem)] tweb:leading-[0.94] lg:mt-2.5 lg:text-[clamp(2.8rem,4.6vw,5.6rem)] lg:leading-[0.92]">
                           {section.headline}
                         </h1>
                       ) : (
                         <h2
-                          className={`mt-2 font-display font-extrabold italic leading-[1.02] tracking-tight [text-wrap:balance] lg:mt-2.5 lg:leading-[0.94] ${
+                          className={`mt-2 font-display font-extrabold italic leading-[1.02] tracking-tight [text-wrap:balance] tweb:mt-2 tweb:leading-[0.95] lg:mt-2.5 lg:leading-[0.94] ${
                             isFinal
-                              ? 'text-[#0B111B] text-[clamp(1.95rem,7.8vw,2.75rem)] md:text-[clamp(2.15rem,4vw,2.9rem)] lg:text-[clamp(2.35rem,3.9vw,4.4rem)]'
-                              : 'text-[clamp(2rem,8vw,3.1rem)] md:text-[clamp(2.15rem,4vw,3rem)] lg:text-[clamp(2.6rem,4.5vw,5.2rem)]'
+                              ? 'text-[#0B111B] text-[clamp(1.95rem,7.8vw,2.75rem)] md:text-[clamp(2.15rem,4vw,2.9rem)] tweb:text-[clamp(2rem,3.8vw,2.75rem)] lg:text-[clamp(2.35rem,3.9vw,4.4rem)]'
+                              : 'text-[clamp(2rem,8vw,3.1rem)] md:text-[clamp(2.15rem,4vw,3rem)] tweb:text-[clamp(2.1rem,4.2vw,3rem)] lg:text-[clamp(2.6rem,4.5vw,5.2rem)]'
                           }`}
                           style={!isFinal ? { color: activeFinish.textHex } : undefined}
                         >
@@ -438,8 +448,8 @@ export default function App() {
 
                       {/* Description */}
                       <p
-                        className={`max-w-lg text-sm leading-relaxed text-slate-600 sm:text-base lg:text-[15px] xl:text-[17px] ${
-                          isFinal ? 'mt-2.5 lg:mt-3' : 'mt-3 lg:mt-5'
+                        className={`max-w-lg text-sm leading-relaxed text-slate-600 sm:text-base tweb:text-[14px] lg:text-[15px] xl:text-[17px] ${
+                          isFinal ? 'mt-2.5 tweb:mt-2.5 lg:mt-3' : 'mt-3 tweb:mt-3.5 lg:mt-5'
                         }`}
                       >
                         {section.description}
@@ -447,7 +457,7 @@ export default function App() {
 
                       {/* Hero Action Buttons */}
                       {isHero && (
-                        <div className="mt-5 flex flex-wrap items-center gap-2.5 sm:mt-8 sm:gap-3.5 md:mt-6">
+                        <div className="mt-5 flex flex-wrap items-center gap-2.5 sm:mt-8 sm:gap-3.5 md:mt-6 tweb:mt-5 lg:mt-8">
                           <a
                             href={QILO_SITE_CONFIG.downloadApkUrl}
                             download="QiloPOS.apk"
@@ -471,7 +481,7 @@ export default function App() {
 
                       {/* Final Section Download CTA */}
                       {isFinal && (
-                        <div className="mt-5 sm:mt-7 lg:mt-8">
+                        <div className="mt-5 sm:mt-7 tweb:mt-6 lg:mt-8">
                           <a
                             href={QILO_SITE_CONFIG.downloadApkUrl}
                             download="QiloPOS.apk"
@@ -484,8 +494,8 @@ export default function App() {
                             <ArrowRight className="h-4 w-4" />
                           </a>
 
-                          {/* Mobile & Tablet-only compact 3-column stats right inside final card */}
-                          <div className="mt-6 grid grid-cols-3 gap-2 border-t border-slate-900/10 pt-4 md:gap-6 md:pt-5 lg:hidden">
+                          {/* Mobile & Portrait Tablet-only compact 3-column stats right inside final card */}
+                          <div className="mt-6 grid grid-cols-3 gap-2 border-t border-slate-900/10 pt-4 md:gap-6 md:pt-5 tweb:hidden lg:hidden">
                             {section.stats.map((stat, sIdx) => (
                               <div key={stat.label}>
                                 <div
@@ -508,10 +518,10 @@ export default function App() {
 
                     {/* Section Metrics Strip (non-hero, non-final) */}
                     {!isHero && !isFinal && (
-                      <div className="mt-5 grid grid-cols-2 gap-4 border-t border-slate-900/10 pt-4 sm:mt-8 sm:flex sm:flex-wrap sm:items-start sm:gap-10 sm:pt-6 md:mt-0 md:grid md:grid-cols-1 md:gap-5 md:border-t-0 md:border-l md:border-slate-900/10 md:pl-8 md:pt-0 lg:mt-8 lg:flex lg:flex-wrap lg:items-start lg:gap-8 lg:border-l-0 lg:border-t lg:pl-0 lg:pt-6 xl:gap-10">
+                      <div className="mt-5 grid grid-cols-2 gap-4 border-t border-slate-900/10 pt-4 sm:mt-8 sm:flex sm:flex-wrap sm:items-start sm:gap-10 sm:pt-6 md:mt-0 md:grid md:grid-cols-1 md:gap-5 md:border-t-0 md:border-l md:border-slate-900/10 md:pl-8 md:pt-0 tweb:mt-6 tweb:flex tweb:flex-wrap tweb:items-start tweb:gap-7 tweb:border-l-0 tweb:border-t tweb:pl-0 tweb:pt-5 lg:mt-8 lg:flex lg:flex-wrap lg:items-start lg:gap-8 lg:border-l-0 lg:border-t lg:pl-0 lg:pt-6 xl:gap-10">
                         {section.stats.map((stat) => (
                           <div key={stat.label}>
-                            <div className="font-display text-2xl font-extrabold italic tracking-tight text-[#0B111B] tabular-nums sm:text-4xl lg:text-4xl xl:text-5xl">
+                            <div className="font-display text-2xl font-extrabold italic tracking-tight text-[#0B111B] tabular-nums sm:text-4xl tweb:text-3xl lg:text-4xl xl:text-5xl">
                               {stat.value}
                             </div>
                             <div className="mt-1 font-mono-tabular text-[10px] font-semibold tracking-wider text-slate-500 sm:text-[11px]">
@@ -523,7 +533,7 @@ export default function App() {
                     )}
                   </div>
 
-                  {/* Tablet (768px–1023px) inline 3D Phone Showcase alongside Hero copy */}
+                  {/* Portrait Tablet inline 3D Phone Showcase alongside Hero copy */}
                   {isHero && isTablet && (
                     <div>
                       <QiloMobilePhonePreview
@@ -536,12 +546,12 @@ export default function App() {
 
                 {/* Hero Bottom Telemetry & Scroll Prompt */}
                 {isHero && (
-                  <div className="lg:pointer-events-auto mt-6 flex flex-col justify-between gap-4 border-t border-slate-900/10 pt-4 sm:mt-8 sm:flex-row sm:items-end sm:gap-6 sm:pt-5 md:mt-7 lg:mt-6">
-                    <div className="grid grid-cols-2 gap-x-5 gap-y-3.5 sm:flex sm:flex-wrap sm:gap-8 lg:gap-7 xl:gap-10">
+                  <div className="tweb:pointer-events-auto lg:pointer-events-auto mt-6 flex flex-col justify-between gap-4 border-t border-slate-900/10 pt-4 sm:mt-8 sm:flex-row sm:items-end sm:gap-6 sm:pt-5 md:mt-7 tweb:mt-4 tweb:pt-4 lg:mt-6 lg:pt-5">
+                    <div className="grid grid-cols-2 gap-x-5 gap-y-3.5 sm:flex sm:flex-wrap sm:gap-8 tweb:gap-6 lg:gap-7 xl:gap-10">
                       {section.stats.map((stat, sIdx) => (
                         <div key={stat.label}>
                           <div
-                            className="font-display text-2xl font-extrabold italic tracking-tight tabular-nums sm:text-3xl xl:text-4xl"
+                            className="font-display text-2xl font-extrabold italic tracking-tight tabular-nums sm:text-3xl tweb:text-2xl lg:text-3xl xl:text-4xl"
                             style={{
                               color:
                                 sIdx === section.stats.length - 1
@@ -569,14 +579,14 @@ export default function App() {
                   </div>
                 )}
 
-                {/* Final Section Bottom Stats (Desktop) & Footer Strip */}
+                {/* Final Section Bottom Stats (Desktop & Landscape Tablet) & Footer Strip */}
                 {isFinal && (
-                  <div className="lg:pointer-events-auto mt-6 sm:mt-8 lg:mt-6">
-                    <div className="hidden lg:flex max-w-[440px] xl:max-w-[540px] 2xl:max-w-[620px] flex-wrap items-start gap-8 pb-5 xl:gap-10">
+                  <div className="tweb:pointer-events-auto lg:pointer-events-auto mt-6 sm:mt-8 tweb:mt-4 lg:mt-6">
+                    <div className="hidden tweb:flex lg:flex max-w-[380px] lg:max-w-[440px] xl:max-w-[540px] 2xl:max-w-[620px] flex-wrap items-start gap-7 pb-4 lg:gap-8 lg:pb-5 xl:gap-10">
                       {section.stats.map((stat, sIdx) => (
                         <div key={stat.label}>
                           <div
-                            className="font-display text-3xl xl:text-4xl font-extrabold italic tracking-tight tabular-nums"
+                            className="font-display text-2xl lg:text-3xl xl:text-4xl font-extrabold italic tracking-tight tabular-nums"
                             style={{
                               color: sIdx === 0 ? activeFinish.textHex : '#0B111B',
                             }}

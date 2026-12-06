@@ -8,6 +8,7 @@ import {
   hasScreenScreenshot,
   subscribeScreenAssets,
 } from '../lib/qiloScreenTexture';
+import { isWebDesktopViewport } from '../lib/viewport';
 
 interface QiloTerminalCanvasProps {
   activeSection: number;
@@ -221,13 +222,14 @@ export default function QiloTerminalCanvas({
       );
       phoneRoot.scale.setScalar(0.92);
     } else {
-      const isNarrow = width < 1024;
+      const isNarrow = !isWebDesktopViewport(width, height);
       const isExtraNarrow = width < 640;
       const worldH = 2 * 7.4 * Math.tan(THREE.MathUtils.degToRad(17));
       const worldW = worldH * (width / Math.max(height, 1));
-      const stageWidthPx = Math.min(width, 1520) - (width >= 1024 ? 128 : 48);
+      const stageWidthPx = Math.min(width, 1520) - (width >= 1024 ? 128 : 80);
       const colWorldX = ((stageWidthPx * 0.25) / Math.max(width, 1)) * worldW;
       const signX = initialPose.x >= 0 ? 1 : -1;
+      const desktopScaleFactor = width < 1024 ? 0.84 : 1;
       const initialMobileScale = isExtraNarrow
         ? Math.min(Math.max(initialPose.scale * 0.35, 0.36), 0.41)
         : Math.min(Math.max(initialPose.scale * 0.45, 0.44), 0.51);
@@ -237,7 +239,9 @@ export default function QiloTerminalCanvas({
         0
       );
       phoneRoot.rotation.set(initialPose.rotX, initialPose.rotY, initialPose.rotZ);
-      phoneRoot.scale.setScalar(isNarrow ? initialMobileScale : initialPose.scale);
+      phoneRoot.scale.setScalar(
+        isNarrow ? initialMobileScale : initialPose.scale * desktopScaleFactor
+      );
     }
 
     // 1. Brushed Titanium Armor Chassis (Galaxy S26 Ultra crisp low-radius silhouette)
@@ -677,14 +681,15 @@ export default function QiloTerminalCanvas({
       let baseRotZ = section.pose.rotZ * 0.5;
 
       if (!isEmbedded) {
-        const mobile = w < 1024;
+        const mobile = !isWebDesktopViewport(w, h);
         const extraNarrow = w < 640;
 
         const worldH = 2 * 7.4 * Math.tan(THREE.MathUtils.degToRad(17));
         const worldW = worldH * (w / Math.max(h, 1));
-        const stageWidthPx = Math.min(w, 1520) - (w >= 1024 ? 128 : 48);
+        const stageWidthPx = Math.min(w, 1520) - (w >= 1024 ? 128 : 80);
         const colWorldX = ((stageWidthPx * 0.25) / Math.max(w, 1)) * worldW;
         const signX = section.pose.x >= 0 ? 1 : -1;
+        const desktopScaleFactor = w < 1024 ? 0.84 : 1;
 
         const mobileScale = extraNarrow
           ? Math.min(Math.max(section.pose.scale * 0.35, 0.36), 0.41)
@@ -694,7 +699,7 @@ export default function QiloTerminalCanvas({
         targetY = mobile
           ? (extraNarrow ? 0.92 : 0.76) + (reduced ? 0 : Math.sin(elapsed * 1.4) * 0.018)
           : section.pose.y + (reduced ? 0 : Math.sin(elapsed * 1.4) * 0.03);
-        targetScale = mobile ? mobileScale : section.pose.scale;
+        targetScale = mobile ? mobileScale : section.pose.scale * desktopScaleFactor;
         baseRotX = section.pose.rotX;
         baseRotY = section.pose.rotY;
         baseRotZ = section.pose.rotZ;
